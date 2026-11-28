@@ -1,0 +1,139 @@
+.section {
+  overflow: hidden;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: 1fr minmax(300px, 400px);
+  align-items: center;
+  gap: clamp(40px, 8vw, 120px);
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: clamp(40px, 6vw, 80px) var(--gutter) clamp(80px, 10vw, 140px);
+}
+
+.title {
+  font-family: var(--font-title), serif;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 4.6vw, 3.8rem);
+  line-height: 1.05;
+}
+
+.text {
+  max-width: 40ch;
+  margin-top: 20px;
+  color: var(--folha);
+}
+
+.button {
+  display: inline-block;
+  margin-top: 30px;
+  padding: 13px 26px;
+  border-radius: 999px;
+  background: var(--terracota);
+  color: var(--creme-claro);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: #8e4825;
+}
+
+/* Barbante que segura a etiqueta, vindo do alto da seção */
+.tagWrap {
+  position: relative;
+  padding-top: 120px;
+  transform: rotate(-2.5deg);
+  transform-origin: 50% 0;
+}
+
+.tagWrap::before,
+.tagWrap::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 3px;
+  z-index: 2;
+  height: 160px;
+  border-radius: 2px;
+  background: var(--kraft);
+}
+
+.tagWrap::before {
+  left: calc(50% - 7px);
+  transform: rotate(4deg);
+}
+
+.tagWrap::after {
+  left: calc(50% + 4px);
+  transform: rotate(-4deg);
+}
+
+.tag {
+  position: relative;
+  z-index: 1;
+  padding: 72px 26px 22px;
+  background: var(--verde);
+  border-radius: 14px;
+  clip-path: polygon(26% 0, 74% 0, 100% 13%, 100% 100%, 0 100%, 0 13%);
+}
+
+/* Ilhós */
+.tag::before {
+  content: '';
+  position: absolute;
+  top: 26px;
+  left: calc(50% - 13px);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--creme);
+  box-shadow: 0 0 0 5px #b8955f;
+}
+
+.window {
+  margin: 0;
+  padding: 22px 24px;
+  border-radius: 12px;
+  background: var(--creme-claro);
+}
+
+.window div + div {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #e6dccb;
+}
+
+.window dt {
+  font-size: 13px;
+  color: var(--folha);
+}
+
+.window dd {
+  margin: 2px 0 0;
+  font-family: var(--font-title), serif;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.brand {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--creme);
+  font-family: var(--font-title), serif;
+  font-size: 1.3rem;
+  letter-spacing: 0.24em;
+  text-align: center;
+  color: var(--creme);
+}
+
+@media (max-width: 820px) {
+  .inner {
+    grid-template-columns: 1fr;
+  }
+  .tagWrap {
+    width: min(100%, 340px);
+    margin: 0 auto;
+  }
+}
