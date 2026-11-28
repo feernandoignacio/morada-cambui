@@ -1,7 +1,7 @@
 .stage {
   /* Largura da copa e altura reservada para as fotos dos vasos */
   --tree-w: min(60vw, 860px);
-  --tree-h: calc(var(--tree-w) * 0.5609);
+  --tree-h: calc(var(--tree-w) * 0.5519);
   --photo-h: 304px;
   --k: 1; /* escala das fotos */
   --ground: calc(24px + max(var(--tree-h), var(--photo-h)));
@@ -10,17 +10,17 @@
   overflow: hidden;
 }
 
-/* A árvore do logo, pintada no verde da marca */
+/* A árvore do logo, mais clara, fica no fundo e os vasos na frente */
 .tree {
   position: absolute;
-  top: calc(var(--ground) - var(--tree-h) + 6px);
+  top: calc(var(--ground) - var(--tree-h));
   left: 50%;
   width: var(--tree-w);
   height: var(--tree-h);
   margin-left: calc(var(--tree-w) / -2);
-  background: var(--verde);
+  background: var(--salvia);
   mask: url('/images/marca/arvore.webp') center / contain no-repeat;
-  opacity: 0.92;
+  opacity: 0.55;
   animation: rise 1s 0.25s ease-out backwards;
 }
 
