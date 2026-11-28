@@ -1,0 +1,107 @@
+.pot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+}
+
+.pot:focus-visible {
+  outline: none;
+}
+
+/* Vaga da prateleira: o vaso fica apoiado na linha de baixo */
+.spot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 250px;
+  padding: 0 14px;
+  border-bottom: 1.5px solid var(--verde);
+}
+
+.photo {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 230px;
+  transition: transform 0.25s ease-out;
+}
+
+.hang {
+  position: relative;
+  padding-top: 16px;
+  transform: rotate(var(--tilt));
+  transform-origin: top center;
+  transition: transform 0.4s ease-out;
+}
+
+.hang::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 21px;
+  background: var(--kraft);
+}
+
+.tag {
+  position: relative;
+  display: block;
+  padding: 13px 12px 7px;
+  background: var(--verde);
+  color: var(--creme);
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+  border-radius: 0 0 3px 3px;
+  clip-path: polygon(
+    7px 0,
+    calc(100% - 7px) 0,
+    100% 7px,
+    100% 100%,
+    0 100%,
+    0 7px
+  );
+}
+
+.tag::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: calc(50% - 3px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--creme);
+  box-shadow: 0 0 0 1.5px var(--kraft);
+}
+
+.pot:hover .photo,
+.pot:focus-visible .photo {
+  transform: translateY(-8px);
+}
+
+.pot:hover .hang,
+.pot:focus-visible .hang {
+  transform: rotate(calc(var(--tilt) * -2));
+}
+
+.pot:hover .tag,
+.pot:focus-visible .tag {
+  background: var(--terracota);
+}
+
+@media (max-width: 560px) {
+  .spot {
+    height: 180px;
+    padding: 0 8px;
+  }
+  .photo {
+    max-height: 165px;
+  }
+  .tag {
+    font-size: 12px;
+  }
+}

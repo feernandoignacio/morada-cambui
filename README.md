@@ -4,6 +4,8 @@ Website for Morada Cambuí, a store of pots, planters and garden pieces.
 
 The home page opens with a shelf: every model stands on the same ground line under the canopy of the cambuí tree from the logo, each one with a hanging tag. Visitors can drag the shelf, swipe on mobile or use the arrow buttons.
 
+The catalog (`/vasos`) works like a bookcase: each product type is a shelf, filtered by `?tipo=`. Each model has its own page (`/vasos/[slug]`) with the photo under the tree canopy, a size reference and a WhatsApp button.
+
 ## Stack
 
 - Next.js (App Router) + TypeScript
@@ -24,7 +26,7 @@ Open http://localhost:3000.
 ```
 src/
   app/          pages and global styles
-  components/   page sections (Header, Shelf, TypeIndex, Store, Visit, Footer)
+  components/   page sections (Header, Shelf, Pot, TypeIndex, Store, Visit, Footer)
   data/         product list, product types and store contact info
   fonts/        brand fonts
 public/images/

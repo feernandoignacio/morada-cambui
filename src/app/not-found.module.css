@@ -1,0 +1,66 @@
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: clamp(60px, 10vw, 120px) var(--gutter);
+  text-align: center;
+}
+
+/* Vaga vazia: só a linha de chão e uma etiqueta sem nada escrito */
+.empty {
+  position: relative;
+  height: 90px;
+  border-bottom: 1.5px solid var(--verde);
+  margin-bottom: 70px;
+}
+
+.empty::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 16px);
+  left: calc(50% - 30px);
+  width: 60px;
+  height: 34px;
+  background: var(--verde);
+  transform: rotate(-4deg);
+  clip-path: polygon(
+    7px 0,
+    calc(100% - 7px) 0,
+    100% 7px,
+    100% 100%,
+    0 100%,
+    0 7px
+  );
+}
+
+.empty::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: 20px;
+  background: var(--kraft);
+}
+
+.title {
+  font-family: var(--font-title), serif;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1.05;
+}
+
+.text {
+  margin-top: 16px;
+  color: var(--folha);
+}
+
+.link {
+  display: inline-block;
+  margin-top: 30px;
+  padding: 13px 26px;
+  border-radius: 999px;
+  background: var(--terracota);
+  color: var(--creme-claro);
+  font-weight: 500;
+  text-decoration: none;
+}
