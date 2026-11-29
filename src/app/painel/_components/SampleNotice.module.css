@@ -1,0 +1,29 @@
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px 48px;
+  background: var(--kraft);
+  color: var(--verde);
+  font-size: 14px;
+}
+
+.notice p {
+  max-width: 70ch;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.notice :global(.btn) {
+  height: 34px;
+}
+
+.notice :global(.btn-danger) {
+  background: var(--perigo);
+  color: #fff;
+}

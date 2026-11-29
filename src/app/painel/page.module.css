@@ -1,0 +1,156 @@
+/* Faixa de números, separados por linhas finas */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--verde);
+  border-bottom: 1px solid var(--linha);
+}
+
+.figures div {
+  padding: 18px 20px 20px;
+}
+
+.figures div:first-child {
+  padding-left: 0;
+}
+
+.figures div + div {
+  border-left: 1px solid var(--linha);
+}
+
+.figures dt {
+  font-size: 14px;
+  color: var(--folha);
+}
+
+.figures dd {
+  margin-top: 6px;
+  font-family: var(--font-title), serif;
+  font-size: 2.2rem;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+
+.section {
+  margin-top: 40px;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-title), serif;
+  font-weight: 500;
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+
+.sectionTitle span {
+  font-family: var(--font-body), sans-serif;
+  font-size: 15px;
+  color: var(--folha);
+}
+
+.hint {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--folha);
+}
+
+.none {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px dashed var(--linha);
+  border-radius: 8px;
+  color: var(--folha);
+}
+
+.list {
+  margin-top: 14px;
+  border-top: 1px solid var(--linha);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--linha);
+  text-decoration: none;
+}
+
+.row:hover {
+  background: var(--creme-claro);
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.name small,
+.qty small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--folha);
+}
+
+.qty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+}
+
+.table {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--verde);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--folha);
+  text-align: left;
+}
+
+.table td {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 0;
+}
+
+.table a {
+  text-underline-offset: 4px;
+}
+
+.right {
+  text-align: right !important;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 32px;
+  border: 1px dashed var(--salvia);
+  border-radius: 12px;
+}

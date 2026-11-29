@@ -1,0 +1,140 @@
+'use client';
+
+import { useSyncExternalStore } from 'react';
+import { createEmptyData, createSampleData, isPanelData } from './sample';
+import type { Movement, PanelData, Product } from './types';
+
+// Por enquanto os dados ficam só neste navegador. Depois vão para o banco (Supabase).
+const STORAGE_KEY = 'morada-painel';
+
+let data: PanelData | null = null;
+const listeners = new Set<() => void>();
+
+function load(): PanelData {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+    if (isPanelData(saved)) return saved;
+  } catch {
+    // Arquivo estragado: começa de novo com os exemplos
+  }
+  const fresh = createSampleData();
+  save(fresh);
+  return fresh;
+}
+
+function save(next: PanelData) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    alert(
+      'Não foi possível salvar. O navegador ficou sem espaço, provavelmente por causa das fotos.',
+    );
+  }
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function getSnapshot() {
+  if (!data) data = load();
+  return data;
+}
+
+// No servidor ainda não existem dados: a tela mostra "Carregando"
+function getServerSnapshot() {
+  return null;
+}
+
+export function usePanelData(): PanelData | null {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+function update(change: (current: PanelData) => PanelData) {
+  data = change(getSnapshot());
+  save(data);
+  listeners.forEach((listener) => listener());
+}
+
+// Quantidade em estoque = soma de todos os movimentos do produto
+export function stockOf(movements: Movement[], productId: string) {
+  return movements
+    .filter((movement) => movement.productId === productId)
+    .reduce((total, movement) => total + movement.quantity, 0);
+}
+
+export type StockStatus = 'ok' | 'baixo' | 'zerado';
+
+export function stockStatus(product: Product, stock: number): StockStatus {
+  if (stock <= 0) return 'zerado';
+  if (stock <= product.minStock) return 'baixo';
+  return 'ok';
+}
+
+// Próximo código livre, ex: MC-050
+export function nextCode(products: Product[]) {
+  const numbers = products
+    .map((product) => Number(product.code.replace(/\D/g, '')))
+    .filter(Number.isFinite);
+  const next = (numbers.length ? Math.max(...numbers) : 0) + 1;
+  return `MC-${String(next).padStart(3, '0')}`;
+}
+
+export const actions = {
+  addProduct(product: Product, initialStock: number, date: string) {
+    update((current) => ({
+      ...current,
+      products: [...current.products, product],
+      movements:
+        initialStock > 0
+          ? [
+              ...current.movements,
+              {
+                id: `${product.id}-inicial`,
+                productId: product.id,
+                kind: 'entrada',
+                quantity: initialStock,
+                date,
+                note: 'Estoque inicial',
+              },
+            ]
+          : current.movements,
+    }));
+  },
+
+  updateProduct(product: Product) {
+    update((current) => ({
+      ...current,
+      products: current.products.map((item) =>
+        item.id === product.id ? product : item,
+      ),
+    }));
+  },
+
+  // Produto com movimento não é apagado, só desativado, para não perder o histórico
+  removeProduct(id: string) {
+    update((current) => {
+      const hasHistory = current.movements.some((m) => m.productId === id);
+      return hasHistory
+        ? {
+            ...current,
+            products: current.products.map((item) =>
+              item.id === id ? { ...item, active: false } : item,
+            ),
+          }
+        : {
+            ...current,
+            products: current.products.filter((item) => item.id !== id),
+          };
+    });
+  },
+
+  clearSample() {
+    update(() => createEmptyData());
+  },
+
+  restoreSample() {
+    update(() => createSampleData());
+  },
+};

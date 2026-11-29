@@ -1,0 +1,14 @@
+.shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.main {
+  min-width: 0;
+}
+
+.content {
+  max-width: 1400px;
+  padding: 36px 48px 72px;
+}

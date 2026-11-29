@@ -1,15 +1,6 @@
-import { Hero } from '@/components/Hero';
-import { Store } from '@/components/Store';
-import { TypeIndex } from '@/components/TypeIndex';
-import { Visit } from '@/components/Visit';
+import { redirect } from 'next/navigation';
 
+// Por enquanto o projeto é só o painel. O site da loja entra aqui depois.
 export default function Home() {
-  return (
-    <main>
-      <Hero />
-      <TypeIndex />
-      <Store />
-      <Visit />
-    </main>
-  );
+  redirect('/painel');
 }

@@ -1,0 +1,38 @@
+const money = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL',
+});
+
+export function formatMoney(value: number) {
+  return money.format(value);
+}
+
+// "1.234,56" ou "1234.56" viram número; vazio vira null
+export function parseMoney(text: string): number | null {
+  const clean = text.replace(/[R$\s]/g, '').trim();
+  if (!clean) return null;
+  const normalized = clean.includes(',')
+    ? clean.replace(/\./g, '').replace(',', '.')
+    : clean;
+  const value = Number(normalized);
+  return Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+export function moneyInput(value: number | null) {
+  return value === null ? '' : value.toFixed(2).replace('.', ',');
+}
+
+export function todayISO() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+}
+
+export function formatDate(iso: string) {
+  const [year, month, day] = iso.split('-');
+  return `${day}/${month}/${year}`;
+}
+
+export function createId() {
+  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}

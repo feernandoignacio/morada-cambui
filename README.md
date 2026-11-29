@@ -1,10 +1,16 @@
-# Morada Cambuí
+# Morada Cambuí | Painel
 
-Website for Morada Cambuí, a store of pots, planters and garden pieces.
+Admin panel for Morada Cambuí, a store of pots, planters and garden pieces. The owner registers products, controls stock, records sales and sees reports.
 
-The home page opens with a shelf: every model stands on the same ground line under the canopy of the cambuí tree from the logo, each one with a hanging tag. Visitors can drag the shelf, swipe on mobile or use the arrow buttons.
+## Status
 
-The catalog (`/vasos`) works like a bookcase: each product type is a shelf, filtered by `?tipo=`. Each model has its own page (`/vasos/[slug]`) with the photo under the tree canopy, a size reference and a WhatsApp button.
+- [x] Stage 1: panel structure, overview and products (create, edit, photo, price, cost, minimum stock)
+- [ ] Stage 2: stock (incoming goods, adjustments, low stock alerts)
+- [ ] Stage 3: sales
+- [ ] Stage 4: reports
+- [ ] Stage 5: login and database (Supabase)
+
+For now the data is saved in the browser (`localStorage`) and starts with sample products. The public store website will come later and read the products from this panel.
 
 ## Stack
 
@@ -19,25 +25,18 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. It redirects to `/painel`.
 
 ## Project structure
 
 ```
 src/
-  app/          pages and global styles
-  components/   page sections (Header, Shelf, Pot, TypeIndex, Store, Visit, Footer)
-  data/         product list, product types and store contact info
-  fonts/        brand fonts
+  app/painel/        panel pages (overview, products)
+  app/painel/_components/  sidebar, page header, thumbnails
+  lib/               types, browser store, sample data, formatting
 public/images/
-  marca/        logo, seal and tree
-  vasos/        product photos
-  medidas/      size reference images
+  marca/             logo and brand images
+  vasos/             sample product photos
 ```
-
-## Notes
-
-- Contact info in `src/data/site.ts` is a placeholder until the store confirms the real data.
-- Product photos are temporary and will be replaced by the store's own catalog.
 
 Developed by Lucas Fernando.

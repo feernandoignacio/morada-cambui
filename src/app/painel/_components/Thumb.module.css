@@ -1,0 +1,16 @@
+.thumb {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--creme-claro);
+  border: 1px solid var(--linha);
+  overflow: hidden;
+  font-family: var(--font-title), serif;
+  font-size: 1.3rem;
+  color: var(--salvia);
+}
+
+.thumb img {
+  object-fit: contain;
+}

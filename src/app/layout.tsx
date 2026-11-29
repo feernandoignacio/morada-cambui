@@ -1,8 +1,5 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import { Footer } from '@/components/Footer';
-import { Header } from '@/components/Header';
-import { SITE_URL } from '@/data/site';
 import './globals.css';
 
 // Fontes da identidade visual, guardadas no projeto (não dependem do Google)
@@ -17,11 +14,6 @@ const cormorant = localFont({
       path: '../fonts/cormorant-garamond-latin-500-normal.woff2',
       weight: '500',
     },
-    {
-      path: '../fonts/cormorant-garamond-latin-400-italic.woff2',
-      weight: '400',
-      style: 'italic',
-    },
   ],
 });
 
@@ -34,29 +26,15 @@ const jost = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: 'Morada Cambuí | Vasos, cachepôs e jardim',
-  description:
-    'Vasos, cachepôs e peças de jardim escolhidos para durar e para fazer casa.',
-  openGraph: {
-    siteName: 'Morada Cambuí',
-    locale: 'pt_BR',
-    type: 'website',
-  },
+  title: 'Painel | Morada Cambuí',
+  description: 'Produtos, estoque e vendas da Morada Cambuí.',
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html
-      lang="pt-BR"
-      data-scroll-behavior="smooth"
-      className={`${cormorant.variable} ${jost.variable}`}
-    >
-      <body>
-        <Header />
-        {children}
-        <Footer />
-      </body>
+    <html lang="pt-BR" className={`${cormorant.variable} ${jost.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
