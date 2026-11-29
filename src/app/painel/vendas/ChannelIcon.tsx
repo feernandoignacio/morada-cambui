@@ -1,4 +1,5 @@
 import type { Channel } from '@/lib/channels';
+import styles from './ChannelIcon.module.css';
 
 /*
   Ícones simples para cada canal (não são os logos oficiais das marcas).
@@ -17,6 +18,26 @@ export function ChannelIcon({
 }: {
   channel: Exclude<Channel, 'loja'>;
 }) {
+  // Site: a árvore do logo da Morada Cambuí, em creme sobre o verde
+  if (channel === 'site') {
+    return (
+      <span
+        aria-hidden="true"
+        style={{
+          display: 'grid',
+          placeItems: 'center',
+          flex: 'none',
+          width: 36,
+          height: 36,
+          borderRadius: 9,
+          background: COLORS.site,
+        }}
+      >
+        <span className={styles.tree} />
+      </span>
+    );
+  }
+
   return (
     <span
       aria-hidden="true"
@@ -41,12 +62,6 @@ export function ChannelIcon({
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        {channel === 'site' && (
-          <>
-            <circle cx="12" cy="12" r="9" />
-            <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-          </>
-        )}
         {channel === 'mercadolivre' && (
           <>
             <path d="M3 12V4h8l10 10-8 8-10-10z" />
