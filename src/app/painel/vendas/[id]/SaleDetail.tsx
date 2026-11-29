@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { formatDate, formatMoney } from '@/lib/format';
+import { formatDate, formatMoney, formatPercent } from '@/lib/format';
 import { actions, usePanelData } from '@/lib/store';
 import { channelLabel } from '@/lib/channels';
 import {
+  partnerDiscountValue,
   paymentLabel,
   saleReceived,
   saleSubtotal,
@@ -37,6 +38,18 @@ export function SaleDetail() {
   }
 
   const subtotal = saleSubtotal(sale);
+  const partner = sale.partnerId
+    ? data.partners.find((item) => item.id === sale.partnerId)
+    : undefined;
+  // O desconto salvo junta o de parceiro com o que foi digitado à mão
+  const partnerDiscount = sale.partnerPercent
+    ? Math.min(
+        partnerDiscountValue(subtotal, sale.partnerPercent),
+        sale.discount,
+      )
+    : 0;
+  const otherDiscount =
+    Math.round((sale.discount - partnerDiscount) * 100) / 100;
   const total = saleTotal(sale);
   // Lucro só aparece se todos os itens têm custo
   const hasCost = sale.items.every((item) => item.unitCost !== null);
@@ -110,12 +123,22 @@ export function SaleDetail() {
               <dt>Subtotal</dt>
               <dd className="num">{formatMoney(subtotal)}</dd>
             </div>
-            <div>
-              <dt>Desconto</dt>
-              <dd className="num">
-                {sale.discount ? `− ${formatMoney(sale.discount)}` : '-'}
-              </dd>
-            </div>
+            {partnerDiscount > 0 && sale.partnerPercent && (
+              <div>
+                <dt>
+                  Desconto de parceiro ({formatPercent(sale.partnerPercent)})
+                </dt>
+                <dd className="num">− {formatMoney(partnerDiscount)}</dd>
+              </div>
+            )}
+            {(otherDiscount > 0 || partnerDiscount === 0) && (
+              <div>
+                <dt>{partnerDiscount > 0 ? 'Outro desconto' : 'Desconto'}</dt>
+                <dd className="num">
+                  {otherDiscount ? `− ${formatMoney(otherDiscount)}` : '-'}
+                </dd>
+              </div>
+            )}
             <div className={styles.total}>
               <dt>Total</dt>
               <dd className="num">{formatMoney(total)}</dd>
@@ -143,6 +166,15 @@ export function SaleDetail() {
               </div>
             )}
           </dl>
+
+          {partner && (
+            <Link
+              href={`/painel/parceiros/${partner.id}`}
+              className={styles.partnerLink}
+            >
+              Ver parceiro {partner.name}
+            </Link>
+          )}
 
           {sale.note && <p className={styles.note}>{sale.note}</p>}
 

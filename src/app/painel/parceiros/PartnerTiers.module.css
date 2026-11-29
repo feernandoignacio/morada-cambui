@@ -1,0 +1,92 @@
+.box {
+  margin-bottom: 36px;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 14px;
+}
+
+.title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.text {
+  margin-top: 4px;
+  max-width: 640px;
+  font-size: 14px;
+  color: var(--folha);
+}
+
+.tiers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--verde);
+  border-bottom: 1px solid var(--linha);
+  list-style: none;
+}
+
+.tier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 12px 18px;
+  text-align: center;
+}
+
+.tier + .tier {
+  border-left: 1px solid var(--linha);
+}
+
+.label {
+  font-size: 14px;
+  color: var(--folha);
+}
+
+.percent {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.range {
+  font-size: 13px;
+  color: var(--folha);
+}
+
+.inputs {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+  text-align: left;
+}
+
+.unit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--folha);
+}
+
+.unit input {
+  width: 72px;
+  text-align: right;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.actions :global(.error) {
+  margin-right: auto;
+}

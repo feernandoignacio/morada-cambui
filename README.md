@@ -8,6 +8,7 @@ Admin panel for Morada Cambuí, a store of pots, planters and garden pieces. The
 - [x] Stage 2: stock (incoming goods, adjustments by counting, movement history with undo)
 - [x] Stage 3: sales (cart, discount, payment method, sales channel with platform fees, automatic stock deduction, cancel)
 - [x] Stage 4: reports (period totals, profit and margin, sales per day, best sellers, stopped products, by channel, payment and category)
+- [x] Partners: discount customers (shop owners, landscapers, architects) with quantity discount tiers applied automatically on sales (placeholder percentages)
 - [ ] Stage 5: login and database (Supabase)
 
 For now the data is saved in the browser (`localStorage`) and starts with sample products. The public store website will come later and read the products from this panel.

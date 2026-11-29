@@ -5,6 +5,7 @@ import { useState } from 'react';
 import {
   createId,
   formatMoney,
+  formatPercent,
   moneyInput,
   parseMoney,
   todayISO,
@@ -21,7 +22,11 @@ import {
 import { actions, stockOf } from '@/lib/store';
 import {
   PAYMENTS,
+  partnerDiscountValue,
+  partnerKindLabel,
+  partnerTierFor,
   type PanelData,
+  type PartnerTier,
   type Payment,
   type SaleItem,
 } from '@/lib/types';
@@ -33,8 +38,19 @@ type CartItem = SaleItem & { priceText: string; stock: number };
 
 type Errors = Partial<Record<'cart' | 'discount' | 'payment' | 'date', string>>;
 
-export function SaleForm({ data }: { data: PanelData }) {
+type Props = {
+  data: PanelData;
+  initialPartnerId?: string;
+};
+
+export function SaleForm({ data, initialPartnerId = '' }: Props) {
   const router = useRouter();
+  const partners = data.partners
+    .filter((p) => p.active)
+    .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  const [partnerId, setPartnerId] = useState(
+    partners.some((p) => p.id === initialPartnerId) ? initialPartnerId : '',
+  );
   const [search, setSearch] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [discount, setDiscount] = useState('');
@@ -65,15 +81,24 @@ export function SaleForm({ data }: { data: PanelData }) {
     0,
   );
   const parsedDiscount = discount.trim() ? parseMoney(discount) : 0;
-  const total = Math.max(subtotal - (parsedDiscount ?? 0), 0);
+
+  // Desconto de parceiro: a faixa sai da quantidade total de peças
+  const partner = partners.find((p) => p.id === partnerId) ?? null;
+  const pieces = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const tier = partnerTierFor(data.partnerTiers, pieces);
+  const partnerPercent = partner ? (tier.current?.percent ?? 0) : 0;
+  const partnerDiscount = partnerDiscountValue(subtotal, partnerPercent);
+  const allDiscount = partnerDiscount + (parsedDiscount ?? 0);
+
+  const total = Math.max(subtotal - allDiscount, 0);
   const feeItems = cart.map((item) => ({
     quantity: item.quantity,
     unitPrice: priceOf(item),
   }));
   // O desconto é dividido entre as peças, como no cálculo da taxa
   const discountRatio =
-    subtotal > 0 ? Math.max(subtotal - (parsedDiscount ?? 0), 0) / subtotal : 1;
-  const fee = channelFee(channel, feeItems, parsedDiscount ?? 0, listing);
+    subtotal > 0 ? Math.max(subtotal - allDiscount, 0) / subtotal : 1;
+  const fee = channelFee(channel, feeItems, allDiscount, listing);
   const received = Math.max(total - fee, 0);
 
   const add = (productId: string) => {
@@ -130,7 +155,7 @@ export function SaleForm({ data }: { data: PanelData }) {
     else if (cart.some((item) => parseMoney(item.priceText) === null))
       next.cart = 'Confira os preços: algum ficou inválido.';
     if (parsedDiscount === null) next.discount = 'Valor inválido.';
-    else if (parsedDiscount > subtotal)
+    else if (parsedDiscount > subtotal - partnerDiscount)
       next.discount = 'O desconto passa do valor da venda.';
     if (!payment) next.payment = 'Escolha a forma de pagamento.';
     if (!date || date > todayISO())
@@ -149,12 +174,14 @@ export function SaleForm({ data }: { data: PanelData }) {
         unitPrice: parseMoney(priceText) ?? 0,
         unitCost,
       })),
-      discount: parsedDiscount ?? 0,
+      discount: allDiscount,
       payment,
       channel,
       listing: channel === 'mercadolivre' ? listing : undefined,
       fee,
-      customer: customer.trim(),
+      customer: partner ? partner.name : customer.trim(),
+      partnerId: partner?.id,
+      partnerPercent: partner ? partnerPercent : undefined,
       note: note.trim(),
       canceled: false,
     });
@@ -218,6 +245,27 @@ export function SaleForm({ data }: { data: PanelData }) {
       {/* A venda */}
       <section className={styles.sale}>
         <h2 className={styles.title}>Nesta venda</h2>
+
+        <label className={`field ${styles.partner}`}>
+          <span>Parceiro</span>
+          <select
+            className="input"
+            value={partnerId}
+            onChange={(event) => setPartnerId(event.target.value)}
+          >
+            <option value="">Nenhum, cliente comum</option>
+            {partners.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} ({partnerKindLabel(p.kind)})
+              </option>
+            ))}
+          </select>
+          {partners.length === 0 && (
+            <small>
+              Cadastre parceiros na aba Parceiros para dar desconto.
+            </small>
+          )}
+        </label>
 
         {cart.length === 0 ? (
           <p className={styles.emptyCart}>
@@ -292,9 +340,31 @@ export function SaleForm({ data }: { data: PanelData }) {
             <dt>Subtotal</dt>
             <dd className="num">{formatMoney(subtotal)}</dd>
           </div>
+          {partner && (
+            <div className={styles.partnerRow}>
+              <dt>
+                Desconto de parceiro
+                {partnerPercent > 0 && ` (${formatPercent(partnerPercent)})`}
+                <small>
+                  <PartnerHint
+                    pieces={pieces}
+                    current={tier.current}
+                    next={tier.next}
+                  />
+                </small>
+              </dt>
+              <dd className="num">
+                {partnerDiscount > 0
+                  ? `− ${formatMoney(partnerDiscount)}`
+                  : '-'}
+              </dd>
+            </div>
+          )}
           <div>
             <dt>
-              <label htmlFor="discount">Desconto (R$)</label>
+              <label htmlFor="discount">
+                {partner ? 'Outro desconto (R$)' : 'Desconto (R$)'}
+              </label>
             </dt>
             <dd>
               <input
@@ -427,9 +497,10 @@ export function SaleForm({ data }: { data: PanelData }) {
             <span>Cliente</span>
             <input
               className="input"
-              value={customer}
+              value={partner ? partner.name : customer}
               onChange={(event) => setCustomer(event.target.value)}
               placeholder="Opcional"
+              disabled={Boolean(partner)}
             />
           </label>
         </div>
@@ -454,6 +525,28 @@ export function SaleForm({ data }: { data: PanelData }) {
       </section>
     </div>
   );
+}
+
+// Em que faixa a venda está e quanto falta para a próxima
+function PartnerHint({
+  pieces,
+  current,
+  next,
+}: {
+  pieces: number;
+  current: PartnerTier | null;
+  next: PartnerTier | null;
+}) {
+  const plural = (n: number) => (n === 1 ? 'peça' : 'peças');
+  if (!current && next) {
+    const missing = next.minPieces - pieces;
+    return `Com mais ${missing} ${plural(missing)} entra na faixa de ${formatPercent(next.percent)}.`;
+  }
+  if (!current) return null;
+  const now = `${current.label}, ${pieces} ${plural(pieces)}.`;
+  if (!next) return `${now} Já está no maior desconto.`;
+  const missing = next.minPieces - pieces;
+  return `${now} Com mais ${missing} ${plural(missing)} sobe para ${formatPercent(next.percent)}.`;
 }
 
 // Quanto a plataforma tira de cada peça, com a regra usada na conta

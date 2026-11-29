@@ -177,7 +177,10 @@ export default function SalesPage() {
                         {pieces} {pieces === 1 ? 'peça' : 'peças'}
                       </small>
                     </td>
-                    <td>{sale.customer || '-'}</td>
+                    <td className={styles.items}>
+                      {sale.customer || '-'}
+                      {sale.partnerId && <small>Parceiro</small>}
+                    </td>
                     <td>{channelLabel(sale.channel)}</td>
                     <td>{paymentLabel(sale.payment)}</td>
                     <td className={`${styles.right} num`}>

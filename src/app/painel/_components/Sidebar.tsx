@@ -10,6 +10,7 @@ const LINKS = [
   { href: '/painel/produtos', label: 'Produtos', ready: true },
   { href: '/painel/estoque', label: 'Estoque', ready: true },
   { href: '/painel/vendas', label: 'Vendas', ready: true },
+  { href: '/painel/parceiros', label: 'Parceiros', ready: true },
   { href: '/painel/relatorios', label: 'Relatórios', ready: true },
 ];
 

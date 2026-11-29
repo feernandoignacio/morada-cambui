@@ -7,7 +7,15 @@ import {
   isPanelData,
   normalize,
 } from './sample';
-import type { Movement, PanelData, Product, Sale } from './types';
+import {
+  saleTotal,
+  type Movement,
+  type PanelData,
+  type Partner,
+  type PartnerTier,
+  type Product,
+  type Sale,
+} from './types';
 
 // Por enquanto os dados ficam só neste navegador. Depois vão para o banco (Supabase).
 const STORAGE_KEY = 'morada-painel';
@@ -196,6 +204,34 @@ export const actions = {
     }));
   },
 
+  savePartner(partner: Partner) {
+    update((current) => ({
+      ...current,
+      partners: current.partners.some((p) => p.id === partner.id)
+        ? current.partners.map((p) => (p.id === partner.id ? partner : p))
+        : [...current.partners, partner],
+    }));
+  },
+
+  // Parceiro com compra fica guardado como inativo, para não perder o histórico
+  removePartner(id: string) {
+    update((current) => {
+      const hasSales = current.sales.some((sale) => sale.partnerId === id);
+      return {
+        ...current,
+        partners: hasSales
+          ? current.partners.map((p) =>
+              p.id === id ? { ...p, active: false } : p,
+            )
+          : current.partners.filter((p) => p.id !== id),
+      };
+    });
+  },
+
+  savePartnerTiers(tiers: PartnerTier[]) {
+    update((current) => ({ ...current, partnerTiers: tiers }));
+  },
+
   clearSample() {
     update(() => createEmptyData());
   },
@@ -204,3 +240,19 @@ export const actions = {
     update(() => createSampleData());
   },
 };
+
+// Resumo das compras de um parceiro (vendas canceladas não contam)
+export function partnerSummary(data: PanelData, partnerId: string) {
+  const sales = data.sales
+    .filter((sale) => sale.partnerId === partnerId && !sale.canceled)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  let total = 0;
+  let pieces = 0;
+  let saved = 0;
+  sales.forEach((sale) => {
+    total += saleTotal(sale);
+    pieces += sale.items.reduce((sum, item) => sum + item.quantity, 0);
+    saved += sale.discount;
+  });
+  return { sales, total, pieces, saved, last: sales[0]?.date ?? null };
+}

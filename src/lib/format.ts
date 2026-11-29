@@ -36,3 +36,8 @@ export function formatDate(iso: string) {
 export function createId() {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 }
+
+// 0.1 vira "10%", 0.125 vira "12,5%"
+export function formatPercent(value: number) {
+  return `${String(Math.round(value * 1000) / 10).replace('.', ',')}%`;
+}

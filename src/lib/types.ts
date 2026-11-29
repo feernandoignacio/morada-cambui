@@ -59,8 +59,33 @@ export type Sale = {
   listing?: MlListing; // tipo de anúncio, só no Mercado Livre
   fee: number; // quanto a plataforma descontou
   customer: string;
+  partnerId?: string; // parceiro que comprou, se for parceiro
+  partnerPercent?: number; // desconto de parceiro aplicado (ex: 0.1 = 10%)
   note: string;
   canceled: boolean; // venda cancelada continua na lista, mas não conta nos totais
+};
+
+// Parceiros: lojistas, prestadores de serviço e outros clientes com desconto
+export type PartnerKind =
+  'lojista' | 'paisagista' | 'arquiteto' | 'prestador' | 'outro';
+
+export type Partner = {
+  id: string;
+  name: string;
+  kind: PartnerKind;
+  document: string; // CPF ou CNPJ, opcional
+  phone: string;
+  city: string; // cidade ou bairro
+  note: string;
+  active: boolean;
+  createdAt: string;
+};
+
+// Faixa de desconto pela quantidade de peças na venda
+export type PartnerTier = {
+  label: string; // ex: Pequena quantidade
+  minPieces: number; // a partir de quantas peças vale
+  percent: number; // 0.05 = 5%
 };
 
 export type PanelData = {
@@ -69,7 +94,42 @@ export type PanelData = {
   products: Product[];
   movements: Movement[];
   sales: Sale[];
+  partners: Partner[];
+  partnerTiers: PartnerTier[];
 };
+
+export const PARTNER_KINDS: { value: PartnerKind; label: string }[] = [
+  { value: 'lojista', label: 'Lojista' },
+  { value: 'paisagista', label: 'Paisagista ou jardineiro' },
+  { value: 'arquiteto', label: 'Arquiteto ou decorador' },
+  { value: 'prestador', label: 'Outro prestador de serviço' },
+  { value: 'outro', label: 'Outro' },
+];
+
+export function partnerKindLabel(kind: PartnerKind) {
+  return PARTNER_KINDS.find((item) => item.value === kind)?.label ?? '';
+}
+
+// PORCENTAGENS FICTÍCIAS: trocar quando o dono definir os descontos
+export const DEFAULT_PARTNER_TIERS: PartnerTier[] = [
+  { label: 'Pequena quantidade', minPieces: 1, percent: 0.05 },
+  { label: 'Média quantidade', minPieces: 5, percent: 0.1 },
+  { label: 'Grande quantidade', minPieces: 10, percent: 0.15 },
+];
+
+// Valor do desconto de parceiro, arredondado em centavos
+export function partnerDiscountValue(subtotal: number, percent: number) {
+  return Math.round(subtotal * percent * 100) / 100;
+}
+
+// Faixa que vale para essa quantidade de peças, e a próxima faixa (se houver)
+export function partnerTierFor(tiers: PartnerTier[], pieces: number) {
+  const sorted = [...tiers].sort((a, b) => a.minPieces - b.minPieces);
+  const current =
+    [...sorted].reverse().find((tier) => pieces >= tier.minPieces) ?? null;
+  const next = sorted.find((tier) => tier.minPieces > pieces) ?? null;
+  return { current, next };
+}
 
 export const PAYMENTS: { value: Payment; label: string }[] = [
   { value: 'pix', label: 'Pix' },

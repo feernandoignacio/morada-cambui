@@ -1,13 +1,18 @@
 import { channelFee, type Channel } from './channels';
 import { createId } from './format';
 import { SAMPLE_ITEMS } from './sample-items';
-import type {
-  Category,
-  Movement,
-  PanelData,
-  Payment,
-  Product,
-  Sale,
+import {
+  DEFAULT_PARTNER_TIERS,
+  partnerDiscountValue,
+  partnerTierFor,
+  saleSubtotal,
+  type Category,
+  type Movement,
+  type PanelData,
+  type Partner,
+  type Payment,
+  type Product,
+  type Sale,
 } from './types';
 
 // Preço base por categoria, só para os exemplos terem números parecidos com a realidade
@@ -59,12 +64,25 @@ export function createSampleData(): PanelData {
     }
   });
 
-  const sales = createSampleSales(products, movements);
-  return { version: 1, sample: true, products, movements, sales };
+  const partners = createSamplePartners();
+  const sales = createSampleSales(products, movements, partners);
+  return {
+    version: 1,
+    sample: true,
+    products,
+    movements,
+    sales,
+    partners,
+    partnerTiers: DEFAULT_PARTNER_TIERS,
+  };
 }
 
 // Vendas de exemplo ao longo de novembro, sem deixar nenhum produto abaixo do mínimo
-function createSampleSales(products: Product[], movements: Movement[]): Sale[] {
+function createSampleSales(
+  products: Product[],
+  movements: Movement[],
+  partners: Partner[],
+): Sale[] {
   const stock = new Map(products.map((p) => [p.id, 0]));
   movements.forEach((m) =>
     stock.set(m.productId, (stock.get(m.productId) ?? 0) + m.quantity),
@@ -81,18 +99,42 @@ function createSampleSales(products: Product[], movements: Movement[]): Sale[] {
     'loja',
     'tiktok',
   ];
+  // Compras de parceiros: dia, parceiro, quantas peças de cada produto
+  const partnerDays: Record<number, { partner: number; quantities: number[] }> =
+    {
+      5: { partner: 0, quantities: [4, 4, 3] },
+      12: { partner: 1, quantities: [3, 3] },
+      19: { partner: 2, quantities: [2, 1] },
+      26: { partner: 0, quantities: [3, 3] },
+    };
   const sales: Sale[] = [];
 
   for (let day = 2; day <= 28; day++) {
     if (day % 7 === 0) continue; // loja fechada no domingo de exemplo
     const perDay = 1 + (day % 3 === 0 ? 1 : 0);
     for (let k = 0; k < perDay; k++) {
+      const plan = k === 0 ? partnerDays[day] : undefined;
       const items: Sale['items'] = [];
-      const count = (day + k) % 4 === 0 ? 2 : 1;
+      const count = plan ? plan.quantities.length : (day + k) % 4 === 0 ? 2 : 1;
       for (let i = 0; i < count; i++) {
-        const product = products[(day * 7 + k * 13 + i * 5) % products.length];
+        const start = (day * 7 + k * 13 + i * 5) % products.length;
+        // Parceiro leva mais peças: procura um produto que aguente a quantidade
+        const product = plan
+          ? (products
+              .slice(start)
+              .concat(products.slice(0, start))
+              .find(
+                (p) =>
+                  (stock.get(p.id) ?? 0) - plan.quantities[i] > p.minStock &&
+                  !items.some((item) => item.productId === p.id),
+              ) ?? products[start])
+          : products[start];
         const left = stock.get(product.id) ?? 0;
-        const quantity = (day + i) % 5 === 0 ? 2 : 1;
+        const quantity = plan
+          ? plan.quantities[i]
+          : (day + i) % 5 === 0
+            ? 2
+            : 1;
         if (left - quantity <= product.minStock) continue;
         if (items.some((item) => item.productId === product.id)) continue;
         stock.set(product.id, left - quantity);
@@ -107,8 +149,16 @@ function createSampleSales(products: Product[], movements: Movement[]): Sale[] {
       if (items.length === 0) continue;
 
       const date = `2026-11-${String(day).padStart(2, '0')}`;
-      const channel = channels[(day + k) % channels.length];
-      const discount = day % 6 === 0 ? 10 : 0;
+      const partner = plan ? partners[plan.partner] : undefined;
+      const channel = partner ? 'loja' : channels[(day + k) % channels.length];
+      const pieces = items.reduce((sum, item) => sum + item.quantity, 0);
+      const partnerPercent = partner
+        ? (partnerTierFor(DEFAULT_PARTNER_TIERS, pieces).current?.percent ?? 0)
+        : 0;
+      const partnerDiscount = partner
+        ? partnerDiscountValue(saleSubtotal({ items }), partnerPercent)
+        : 0;
+      const discount = partner ? partnerDiscount : day % 6 === 0 ? 10 : 0;
       const sale: Sale = {
         id: createId(),
         number: sales.length + 1,
@@ -120,7 +170,11 @@ function createSampleSales(products: Product[], movements: Movement[]): Sale[] {
         channel,
         listing: channel === 'mercadolivre' ? 'classico' : undefined,
         fee: channelFee(channel, items, discount),
-        customer: customers[(day + k) % customers.length],
+        customer: partner
+          ? partner.name
+          : customers[(day + k) % customers.length],
+        partnerId: partner?.id,
+        partnerPercent: partner ? partnerPercent : undefined,
         note: '',
         canceled: false,
       };
@@ -141,16 +195,69 @@ function createSampleSales(products: Product[], movements: Movement[]): Sale[] {
   return sales;
 }
 
-export function createEmptyData(): PanelData {
-  return { version: 1, sample: false, products: [], movements: [], sales: [] };
+// Parceiros de exemplo, com nomes inventados
+function createSamplePartners(): Partner[] {
+  const base = {
+    document: '',
+    note: '',
+    active: true,
+    createdAt: '2026-11-01',
+  };
+  return [
+    {
+      ...base,
+      id: createId(),
+      name: 'Floricultura Recanto Verde',
+      kind: 'lojista',
+      phone: '(19) 90000-1111',
+      city: 'Americana',
+    },
+    {
+      ...base,
+      id: createId(),
+      name: 'Jardins do Paulo',
+      kind: 'paisagista',
+      phone: '(19) 90000-2222',
+      city: 'Santa Bárbara',
+    },
+    {
+      ...base,
+      id: createId(),
+      name: 'Estúdio Casa Clara',
+      kind: 'arquiteto',
+      phone: '(19) 90000-3333',
+      city: 'Nova Odessa',
+    },
+  ];
 }
 
-// Dados salvos antes das vendas existirem ganham a lista vazia
+export function createEmptyData(): PanelData {
+  return {
+    version: 1,
+    sample: false,
+    products: [],
+    movements: [],
+    sales: [],
+    partners: [],
+    partnerTiers: DEFAULT_PARTNER_TIERS,
+  };
+}
+
+// Dados salvos antes das vendas e dos parceiros existirem ganham as listas vazias
 // e vendas lançadas antes dos canais contam como venda na loja, sem taxa
 export function normalize(data: PanelData): PanelData {
   const sales = Array.isArray(data.sales) ? data.sales : [];
   return {
     ...data,
+    // Quem ainda usa os exemplos ganha os parceiros de exemplo também
+    partners: Array.isArray(data.partners)
+      ? data.partners
+      : data.sample
+        ? createSamplePartners()
+        : [],
+    partnerTiers: Array.isArray(data.partnerTiers)
+      ? data.partnerTiers
+      : DEFAULT_PARTNER_TIERS,
     sales: sales.map((sale) => ({
       ...sale,
       channel: sale.channel ?? 'loja',

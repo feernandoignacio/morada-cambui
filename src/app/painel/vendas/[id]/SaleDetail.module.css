@@ -112,3 +112,14 @@
 .fee {
   color: var(--perigo);
 }
+
+.partnerLink {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--terracota);
+  text-decoration: none;
+}
+
+.partnerLink:hover {
+  color: var(--terracota-escuro);
+}

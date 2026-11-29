@@ -379,3 +379,26 @@
 .cartName .feeLine {
   color: var(--perigo);
 }
+
+.partner select {
+  height: 40px;
+}
+
+.partnerRow dt {
+  display: flex;
+  flex-direction: column;
+  color: var(--verde) !important;
+  font-weight: 500;
+}
+
+.partnerRow dt small {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--folha);
+}
+
+.partnerRow dd {
+  color: var(--verde);
+  font-weight: 600;
+  white-space: nowrap;
+}
