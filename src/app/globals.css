@@ -229,3 +229,40 @@ select.input {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Barra de rolagem fina, nas cores da marca (app e Chrome/Edge) */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: #cbbf9f;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--salvia);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--folha);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Firefox não tem as regras acima: usa a versão fina com as mesmas cores */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #cbbf9f transparent;
+  }
+}

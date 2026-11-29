@@ -1,6 +1,6 @@
 name: Release
 
-# Roda quando sobe uma tag de versão, por exemplo: git push origin v1.0.0
+# Roda quando sobe uma tag de versão
 on:
   push:
     tags:
