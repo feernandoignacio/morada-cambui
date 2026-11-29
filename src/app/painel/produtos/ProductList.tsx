@@ -4,20 +4,15 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { formatMoney } from '@/lib/format';
-import { stockOf, stockStatus, usePanelData } from '@/lib/store';
+import { usePanelData } from '@/lib/store';
 import { CATEGORIES, categoryLabel, type Category } from '@/lib/types';
 import { Loading } from '../_components/Loading';
 import { PageHeader } from '../_components/PageHeader';
 import { Thumb } from '../_components/Thumb';
 import styles from './ProductList.module.css';
 
-type View = 'todos' | 'baixo' | 'zerado' | 'inativos';
-
-const STATUS_LABEL = {
-  ok: 'Em estoque',
-  baixo: 'Acabando',
-  zerado: 'Sem estoque',
-};
+// Quantidade e situação do estoque ficam na aba Estoque; aqui é só o cadastro
+type View = 'todos' | 'inativos';
 
 export function ProductList() {
   const data = usePanelData();
@@ -32,16 +27,11 @@ export function ProductList() {
 
   if (!data) return <Loading />;
 
-  const all = data.products.map((product) => {
-    const stock = stockOf(data.movements, product.id);
-    return { ...product, stock, status: stockStatus(product, stock) };
-  });
+  const all = data.products;
 
   const term = search.trim().toLowerCase();
   const rows = all
     .filter((p) => (view === 'inativos' ? !p.active : p.active))
-    .filter((p) => (view === 'baixo' ? p.status === 'baixo' : true))
-    .filter((p) => (view === 'zerado' ? p.status === 'zerado' : true))
     .filter((p) => !category || p.category === category)
     .filter(
       (p) =>
@@ -54,8 +44,6 @@ export function ProductList() {
   const active = all.filter((p) => p.active);
   const counts: Record<View, number> = {
     todos: active.length,
-    baixo: active.filter((p) => p.status === 'baixo').length,
-    zerado: active.filter((p) => p.status === 'zerado').length,
     inativos: all.length - active.length,
   };
 
@@ -105,9 +93,7 @@ export function ProductList() {
         <div className={styles.views} role="group" aria-label="Situação">
           {(
             [
-              ['todos', 'Todos'],
-              ['baixo', 'Acabando'],
-              ['zerado', 'Sem estoque'],
+              ['todos', 'À venda'],
               ['inativos', 'Inativos'],
             ] as [View, string][]
           ).map(([value, label]) => (
@@ -135,9 +121,8 @@ export function ProductList() {
             <tr>
               <th colSpan={2}>Produto</th>
               <th>Categoria</th>
-              <th className={styles.right}>Preço</th>
-              <th className={styles.right}>Estoque</th>
-              <th>Situação</th>
+              <th className={styles.right}>Custo</th>
+              <th className={styles.right}>Preço de venda</th>
             </tr>
           </thead>
           <tbody>
@@ -157,21 +142,17 @@ export function ProductList() {
                   >
                     {p.name}
                   </Link>
-                  <small className={styles.code}>{p.code}</small>
+                  <small className={styles.code}>
+                    {p.code}
+                    {!p.active && ' (inativo)'}
+                  </small>
                 </td>
                 <td>{categoryLabel(p.category)}</td>
                 <td className={`${styles.right} num`}>
-                  {formatMoney(p.price)}
+                  {p.cost === null ? '-' : formatMoney(p.cost)}
                 </td>
-                <td className={`${styles.right} num`}>{p.stock}</td>
-                <td>
-                  {p.active ? (
-                    <span className={`status status-${p.status}`}>
-                      {STATUS_LABEL[p.status]}
-                    </span>
-                  ) : (
-                    <span className={styles.inactive}>Inativo</span>
-                  )}
+                <td className={`${styles.right} num`}>
+                  {formatMoney(p.price)}
                 </td>
               </tr>
             ))}

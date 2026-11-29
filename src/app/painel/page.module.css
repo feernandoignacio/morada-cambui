@@ -163,3 +163,21 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.more {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--terracota);
+  text-decoration: none;
+}
+
+.more:hover {
+  color: var(--terracota-escuro);
+}

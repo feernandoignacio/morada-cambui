@@ -176,10 +176,10 @@ export function ProductForm({ data, product }: Props) {
               </p>
               {product && (
                 <Link
-                  href={`/painel/estoque?produto=${product.id}`}
+                  href={`/painel/estoque?ver=lancar&produto=${product.id}`}
                   className={styles.stockLink}
                 >
-                  Registrar entrada, ajuste ou ver o histórico
+                  Lançar entrada ou ajuste
                 </Link>
               )}
             </div>

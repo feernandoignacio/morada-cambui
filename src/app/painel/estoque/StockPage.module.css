@@ -7,3 +7,29 @@
   border: 1px dashed var(--salvia);
   border-radius: 12px;
 }
+
+/* Partes do estoque como abas sobre o conteúdo */
+.sections {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.sections a {
+  padding: 10px 16px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--folha);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.sections a:hover {
+  color: var(--verde);
+}
+
+.sections a[aria-current='page'] {
+  color: var(--verde);
+  border-bottom-color: var(--terracota);
+}

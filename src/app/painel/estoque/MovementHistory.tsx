@@ -15,13 +15,15 @@ const PAGE = 30;
 export function MovementHistory({
   data,
   productId,
+  compact = false,
 }: {
   data: PanelData;
   productId?: string;
+  compact?: boolean; // versão curta, embaixo do formulário de lançamento
 }) {
   const [filter, setFilter] = useState<Filter>('todos');
   const [search, setSearch] = useState('');
-  const [limit, setLimit] = useState(PAGE);
+  const [limit, setLimit] = useState(compact ? 5 : PAGE);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
 
@@ -63,54 +65,68 @@ export function MovementHistory({
     <section className={styles.section}>
       <div className={styles.head}>
         <h2 className={styles.title}>
-          {product ? `Histórico de ${product.name}` : 'Histórico do estoque'}
+          {compact && product
+            ? `Últimos movimentos de ${product.name}`
+            : product
+              ? `Histórico de ${product.name}`
+              : 'Histórico do estoque'}
         </h2>
-        {product && (
-          <Link href="/painel/estoque" className="btn btn-quiet">
+        {product && !compact && (
+          <Link href="/painel/estoque?ver=historico" className="btn btn-quiet">
             Ver de todos os produtos
+          </Link>
+        )}
+        {product && compact && (
+          <Link
+            href={`/painel/estoque?ver=historico&produto=${product.id}`}
+            className="btn btn-quiet"
+          >
+            Ver histórico completo
           </Link>
         )}
       </div>
 
-      <div className={styles.toolbar}>
-        {!product && (
-          <label className={styles.search}>
-            <span className="sr-only">Buscar produto</span>
-            <input
-              className="input"
-              type="search"
-              placeholder="Buscar por nome ou código"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setLimit(PAGE);
-              }}
-            />
-          </label>
-        )}
-        <div className={styles.filters} role="group" aria-label="Tipo">
-          {(
-            [
-              ['todos', 'Todos'],
-              ['entrada', 'Entradas'],
-              ['ajuste', 'Ajustes'],
-              ['venda', 'Vendas'],
-            ] as [Filter, string][]
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={filter === value}
-              onClick={() => {
-                setFilter(value);
-                setLimit(PAGE);
-              }}
-            >
-              {label}
-            </button>
-          ))}
+      {!compact && (
+        <div className={styles.toolbar}>
+          {!product && (
+            <label className={styles.search}>
+              <span className="sr-only">Buscar produto</span>
+              <input
+                className="input"
+                type="search"
+                placeholder="Buscar por nome ou código"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setLimit(PAGE);
+                }}
+              />
+            </label>
+          )}
+          <div className={styles.filters} role="group" aria-label="Tipo">
+            {(
+              [
+                ['todos', 'Todos'],
+                ['entrada', 'Entradas'],
+                ['ajuste', 'Ajustes'],
+                ['venda', 'Vendas'],
+              ] as [Filter, string][]
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={filter === value}
+                onClick={() => {
+                  setFilter(value);
+                  setLimit(PAGE);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {rows.length === 0 ? (
         <p className={styles.none}>Nenhum movimento encontrado.</p>
@@ -145,7 +161,7 @@ export function MovementHistory({
                         <td>
                           {item ? (
                             <Link
-                              href={`/painel/estoque?produto=${item.id}`}
+                              href={`/painel/estoque?ver=historico&produto=${item.id}`}
                               className={styles.name}
                             >
                               {item.name}
@@ -210,7 +226,7 @@ export function MovementHistory({
               })}
             </tbody>
           </table>
-          {rows.length > limit && (
+          {rows.length > limit && !compact && (
             <button
               type="button"
               className={`btn btn-secondary ${styles.more}`}

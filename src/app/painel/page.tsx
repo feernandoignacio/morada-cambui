@@ -98,12 +98,14 @@ export default function OverviewPage() {
               hint="No limite do estoque mínimo ou abaixo dele."
               items={low}
               emptyText="Nenhum produto acabando."
+              href="/painel/estoque?situacao=baixo"
             />
             <StockList
               title="Sem estoque"
               hint="Produtos à venda com quantidade zerada."
               items={empty}
               emptyText="Nenhum produto zerado."
+              href="/painel/estoque?situacao=zerado"
             />
           </div>
 
@@ -156,17 +158,26 @@ function StockList({
   hint,
   items,
   emptyText,
+  href,
 }: {
   title: string;
   hint: string;
   items: StockItem[];
   emptyText: string;
+  href: string; // abre a lista do estoque já filtrada
 }) {
   return (
     <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>
-        {title} <span className="num">{items.length}</span>
-      </h2>
+      <div className={styles.sectionHead}>
+        <h2 className={styles.sectionTitle}>
+          {title} <span className="num">{items.length}</span>
+        </h2>
+        {items.length > 0 && (
+          <Link href={href} className={styles.more}>
+            Ver no estoque
+          </Link>
+        )}
+      </div>
       <p className={styles.hint}>{hint}</p>
       {items.length === 0 ? (
         <p className={styles.none}>{emptyText}</p>
@@ -174,7 +185,10 @@ function StockList({
         <ul className={styles.list}>
           {items.map((item) => (
             <li key={item.id}>
-              <Link href={`/painel/produtos/${item.id}`} className={styles.row}>
+              <Link
+                href={`/painel/estoque?ver=lancar&produto=${item.id}`}
+                className={styles.row}
+              >
                 <Thumb src={item.image} name={item.name} size={40} />
                 <span className={styles.name}>
                   {item.name}

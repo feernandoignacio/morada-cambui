@@ -11,15 +11,17 @@ type Mode = 'entrada' | 'ajuste';
 
 type Errors = Partial<Record<'product' | 'quantity' | 'date' | 'cost', string>>;
 
+// O produto escolhido fica na tela de cima, que também mostra o histórico dele
 export function StockForm({
   data,
-  initialProductId,
+  productId,
+  onProductChange,
 }: {
   data: PanelData;
-  initialProductId?: string;
+  productId: string;
+  onProductChange: (id: string) => void;
 }) {
   const [mode, setMode] = useState<Mode>('entrada');
-  const [productId, setProductId] = useState(initialProductId ?? '');
   const [quantity, setQuantity] = useState('');
   const [date, setDate] = useState(todayISO());
   const [cost, setCost] = useState('');
@@ -132,7 +134,7 @@ export function StockForm({
             className="input"
             value={productId}
             onChange={(event) => {
-              setProductId(event.target.value);
+              onProductChange(event.target.value);
               setDone('');
             }}
             aria-invalid={Boolean(errors.product)}
