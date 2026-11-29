@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { formatDate, formatMoney, todayISO } from '@/lib/format';
 import { usePanelData } from '@/lib/store';
+import { channelLabel } from '@/lib/channels';
 import { paymentLabel, saleTotal, type Sale } from '@/lib/types';
 import { Loading } from '../_components/Loading';
 import { PageHeader } from '../_components/PageHeader';
@@ -143,6 +144,7 @@ export default function SalesPage() {
                 <th>Data</th>
                 <th>Produtos</th>
                 <th>Cliente</th>
+                <th>Canal</th>
                 <th>Pagamento</th>
                 <th className={styles.right}>Total</th>
               </tr>
@@ -176,6 +178,7 @@ export default function SalesPage() {
                       </small>
                     </td>
                     <td>{sale.customer || '-'}</td>
+                    <td>{channelLabel(sale.channel)}</td>
                     <td>{paymentLabel(sale.payment)}</td>
                     <td className={`${styles.right} num`}>
                       {sale.canceled ? (

@@ -9,6 +9,14 @@ import {
   parseMoney,
   todayISO,
 } from '@/lib/format';
+import {
+  channelFee,
+  channelLabel,
+  feeHint,
+  ONLINE_CHANNELS,
+  type Channel,
+  type MlListing,
+} from '@/lib/channels';
 import { actions, stockOf } from '@/lib/store';
 import {
   PAYMENTS,
@@ -17,6 +25,7 @@ import {
   type SaleItem,
 } from '@/lib/types';
 import { Thumb } from '../_components/Thumb';
+import { ChannelIcon } from './ChannelIcon';
 import styles from './SaleForm.module.css';
 
 type CartItem = SaleItem & { priceText: string; stock: number };
@@ -29,6 +38,9 @@ export function SaleForm({ data }: { data: PanelData }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [discount, setDiscount] = useState('');
   const [payment, setPayment] = useState<Payment | ''>('');
+  // Sem nenhuma chave ligada, a venda foi na loja
+  const [channel, setChannel] = useState<Channel>('loja');
+  const [listing, setListing] = useState<MlListing>('classico');
   const [date, setDate] = useState(todayISO());
   const [customer, setCustomer] = useState('');
   const [note, setNote] = useState('');
@@ -53,6 +65,12 @@ export function SaleForm({ data }: { data: PanelData }) {
   );
   const parsedDiscount = discount.trim() ? parseMoney(discount) : 0;
   const total = Math.max(subtotal - (parsedDiscount ?? 0), 0);
+  const feeItems = cart.map((item) => ({
+    quantity: item.quantity,
+    unitPrice: priceOf(item),
+  }));
+  const fee = channelFee(channel, feeItems, parsedDiscount ?? 0, listing);
+  const received = Math.max(total - fee, 0);
 
   const add = (productId: string) => {
     const product = results.find((p) => p.id === productId);
@@ -129,6 +147,9 @@ export function SaleForm({ data }: { data: PanelData }) {
       })),
       discount: parsedDiscount ?? 0,
       payment,
+      channel,
+      listing: channel === 'mercadolivre' ? listing : undefined,
+      fee,
       customer: customer.trim(),
       note: note.trim(),
       canceled: false,
@@ -283,7 +304,78 @@ export function SaleForm({ data }: { data: PanelData }) {
             <dt>Total</dt>
             <dd className="num">{formatMoney(total)}</dd>
           </div>
+          {channel !== 'loja' && channel !== 'site' && (
+            <>
+              <div>
+                <dt>Taxa {channelLabel(channel)}</dt>
+                <dd className={`num ${styles.fee}`}>− {formatMoney(fee)}</dd>
+              </div>
+              <div className={styles.received}>
+                <dt>Você recebe</dt>
+                <dd className="num">{formatMoney(received)}</dd>
+              </div>
+            </>
+          )}
         </dl>
+
+        <div className="field">
+          <span>Onde foi a venda</span>
+          <ul className={styles.channels}>
+            {ONLINE_CHANNELS.map((item) => {
+              const on = channel === item.value;
+              return (
+                <li key={item.value}>
+                  <label
+                    className={`${styles.channel} ${on ? styles.channelOn : ''}`}
+                  >
+                    <ChannelIcon channel={item.value} />
+                    <span className={styles.channelName}>
+                      {item.label}
+                      <small>{feeHint(item.value, listing)}</small>
+                    </span>
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      className={styles.switch}
+                      checked={on}
+                      onChange={() => setChannel(on ? 'loja' : item.value)}
+                    />
+                  </label>
+                  {on && item.value === 'mercadolivre' && (
+                    <div
+                      className={styles.listing}
+                      role="group"
+                      aria-label="Tipo de anúncio"
+                    >
+                      {(
+                        [
+                          ['classico', 'Clássico 12%'],
+                          ['premium', 'Premium 17%'],
+                        ] as [MlListing, string][]
+                      ).map(([value, label]) => (
+                        <button
+                          key={value}
+                          type="button"
+                          aria-pressed={listing === value}
+                          onClick={() => setListing(value)}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <small>
+            {channel === 'loja'
+              ? 'Nenhuma chave ligada: venda feita na loja, sem taxa.'
+              : channel === 'mercadolivre'
+                ? 'Itens abaixo de R$ 79 ainda pagam um custo por peso e tamanho, que não entra nesta conta.'
+                : 'A taxa é uma estimativa pela tabela da plataforma. Confira o valor exato no painel dela.'}
+          </small>
+        </div>
 
         <div className="field">
           <span>Forma de pagamento</span>

@@ -35,6 +35,8 @@ export type Movement = {
   saleId?: string; // preenchido quando o movimento veio de uma venda
 };
 
+import type { Channel, MlListing } from './channels';
+
 export type Payment = 'dinheiro' | 'pix' | 'debito' | 'credito';
 
 export type SaleItem = {
@@ -53,6 +55,9 @@ export type Sale = {
   items: SaleItem[];
   discount: number;
   payment: Payment;
+  channel: Channel; // onde foi a venda: loja, site ou plataforma
+  listing?: MlListing; // tipo de anúncio, só no Mercado Livre
+  fee: number; // quanto a plataforma descontou
   customer: string;
   note: string;
   canceled: boolean; // venda cancelada continua na lista, mas não conta nos totais
@@ -116,3 +121,8 @@ export const ADJUST_REASONS = [
   'Uso na loja ou brinde',
   'Outro',
 ];
+
+// O que sobra para a loja depois da taxa da plataforma
+export function saleReceived(sale: Pick<Sale, 'items' | 'discount' | 'fee'>) {
+  return Math.max(saleTotal(sale) - sale.fee, 0);
+}

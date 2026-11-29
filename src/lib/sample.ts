@@ -1,3 +1,4 @@
+import { channelFee, type Channel } from './channels';
 import { createId } from './format';
 import { SAMPLE_ITEMS } from './sample-items';
 import type {
@@ -70,6 +71,16 @@ function createSampleSales(products: Product[], movements: Movement[]): Sale[] {
   );
   const payments: Payment[] = ['pix', 'dinheiro', 'credito', 'pix', 'debito'];
   const customers = ['', 'Marina', '', '', 'Seu Antônio', '', 'Cláudia', ''];
+  const channels: Channel[] = [
+    'loja',
+    'loja',
+    'shopee',
+    'loja',
+    'mercadolivre',
+    'site',
+    'loja',
+    'tiktok',
+  ];
   const sales: Sale[] = [];
 
   for (let day = 2; day <= 28; day++) {
@@ -96,14 +107,19 @@ function createSampleSales(products: Product[], movements: Movement[]): Sale[] {
       if (items.length === 0) continue;
 
       const date = `2026-11-${String(day).padStart(2, '0')}`;
+      const channel = channels[(day + k) % channels.length];
+      const discount = day % 6 === 0 ? 10 : 0;
       const sale: Sale = {
         id: createId(),
         number: sales.length + 1,
         date,
         createdAt: `${date}T${String(10 + k * 4).padStart(2, '0')}:30:00`,
         items,
-        discount: day % 6 === 0 ? 10 : 0,
+        discount,
         payment: payments[(day + k) % payments.length],
+        channel,
+        listing: channel === 'mercadolivre' ? 'classico' : undefined,
+        fee: channelFee(channel, items, discount),
         customer: customers[(day + k) % customers.length],
         note: '',
         canceled: false,
@@ -130,8 +146,17 @@ export function createEmptyData(): PanelData {
 }
 
 // Dados salvos antes das vendas existirem ganham a lista vazia
+// e vendas lançadas antes dos canais contam como venda na loja, sem taxa
 export function normalize(data: PanelData): PanelData {
-  return Array.isArray(data.sales) ? data : { ...data, sales: [] };
+  const sales = Array.isArray(data.sales) ? data.sales : [];
+  return {
+    ...data,
+    sales: sales.map((sale) => ({
+      ...sale,
+      channel: sale.channel ?? 'loja',
+      fee: sale.fee ?? 0,
+    })),
+  };
 }
 
 export function isPanelData(value: unknown): value is PanelData {

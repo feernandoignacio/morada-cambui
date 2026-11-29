@@ -5,7 +5,13 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { formatDate, formatMoney } from '@/lib/format';
 import { actions, usePanelData } from '@/lib/store';
-import { paymentLabel, saleSubtotal, saleTotal } from '@/lib/types';
+import { channelLabel } from '@/lib/channels';
+import {
+  paymentLabel,
+  saleReceived,
+  saleSubtotal,
+  saleTotal,
+} from '@/lib/types';
 import { Loading } from '../../_components/Loading';
 import { PageHeader } from '../../_components/PageHeader';
 import styles from './SaleDetail.module.css';
@@ -43,7 +49,17 @@ export function SaleDetail() {
     <>
       <PageHeader
         title={`Venda nº ${sale.number}`}
-        text={`${formatDate(sale.date)}, ${paymentLabel(sale.payment)}${sale.customer ? `, ${sale.customer}` : ''}`}
+        text={[
+          formatDate(sale.date),
+          channelLabel(sale.channel) +
+            (sale.listing
+              ? ` (${sale.listing === 'premium' ? 'Premium' : 'Clássico'})`
+              : ''),
+          paymentLabel(sale.payment),
+          sale.customer,
+        ]
+          .filter(Boolean)
+          .join(', ')}
       >
         <Link href="/painel/vendas/nova" className="btn btn-primary">
           Registrar outra venda
@@ -104,10 +120,26 @@ export function SaleDetail() {
               <dt>Total</dt>
               <dd className="num">{formatMoney(total)}</dd>
             </div>
+            {sale.fee > 0 && (
+              <>
+                <div>
+                  <dt>Taxa {channelLabel(sale.channel)}</dt>
+                  <dd className={`num ${styles.fee}`}>
+                    − {formatMoney(sale.fee)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Recebido</dt>
+                  <dd className="num">{formatMoney(saleReceived(sale))}</dd>
+                </div>
+              </>
+            )}
             {hasCost && (
               <div>
                 <dt>Lucro estimado</dt>
-                <dd className="num">{formatMoney(total - cost)}</dd>
+                <dd className="num">
+                  {formatMoney(saleReceived(sale) - cost)}
+                </dd>
               </div>
             )}
           </dl>
