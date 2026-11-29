@@ -166,3 +166,14 @@
 .more {
   margin-top: 18px;
 }
+
+.saleLink {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--terracota);
+  text-decoration: none;
+}
+
+.saleLink:hover {
+  color: var(--terracota-escuro);
+}

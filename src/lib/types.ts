@@ -32,6 +32,30 @@ export type Movement = {
   quantity: number; // positivo entra, negativo sai
   date: string; // AAAA-MM-DD
   note: string;
+  saleId?: string; // preenchido quando o movimento veio de uma venda
+};
+
+export type Payment = 'dinheiro' | 'pix' | 'debito' | 'credito';
+
+export type SaleItem = {
+  productId: string;
+  name: string; // nome na hora da venda, caso o produto mude depois
+  quantity: number;
+  unitPrice: number;
+  unitCost: number | null; // custo na hora da venda, para calcular o lucro
+};
+
+export type Sale = {
+  id: string;
+  number: number; // número da venda, em sequência
+  date: string; // AAAA-MM-DD
+  createdAt: string; // data e hora em que foi lançada
+  items: SaleItem[];
+  discount: number;
+  payment: Payment;
+  customer: string;
+  note: string;
+  canceled: boolean; // venda cancelada continua na lista, mas não conta nos totais
 };
 
 export type PanelData = {
@@ -39,7 +63,30 @@ export type PanelData = {
   sample: boolean; // true enquanto forem os dados de exemplo
   products: Product[];
   movements: Movement[];
+  sales: Sale[];
 };
+
+export const PAYMENTS: { value: Payment; label: string }[] = [
+  { value: 'pix', label: 'Pix' },
+  { value: 'dinheiro', label: 'Dinheiro' },
+  { value: 'debito', label: 'Débito' },
+  { value: 'credito', label: 'Crédito' },
+];
+
+export function paymentLabel(payment: Payment) {
+  return PAYMENTS.find((item) => item.value === payment)?.label ?? '';
+}
+
+export function saleSubtotal(sale: Pick<Sale, 'items'>) {
+  return sale.items.reduce(
+    (total, item) => total + item.quantity * item.unitPrice,
+    0,
+  );
+}
+
+export function saleTotal(sale: Pick<Sale, 'items' | 'discount'>) {
+  return Math.max(saleSubtotal(sale) - sale.discount, 0);
+}
 
 export const CATEGORIES: { value: Category; label: string }[] = [
   { value: 'vasos', label: 'Vasos' },

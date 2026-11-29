@@ -1,6 +1,13 @@
 import { createId } from './format';
 import { SAMPLE_ITEMS } from './sample-items';
-import type { Category, Movement, PanelData, Product } from './types';
+import type {
+  Category,
+  Movement,
+  PanelData,
+  Payment,
+  Product,
+  Sale,
+} from './types';
 
 // Preço base por categoria, só para os exemplos terem números parecidos com a realidade
 const BASE_PRICE: Record<Category, number> = {
@@ -51,11 +58,80 @@ export function createSampleData(): PanelData {
     }
   });
 
-  return { version: 1, sample: true, products, movements };
+  const sales = createSampleSales(products, movements);
+  return { version: 1, sample: true, products, movements, sales };
+}
+
+// Vendas de exemplo ao longo de novembro, sem deixar nenhum produto abaixo do mínimo
+function createSampleSales(products: Product[], movements: Movement[]): Sale[] {
+  const stock = new Map(products.map((p) => [p.id, 0]));
+  movements.forEach((m) =>
+    stock.set(m.productId, (stock.get(m.productId) ?? 0) + m.quantity),
+  );
+  const payments: Payment[] = ['pix', 'dinheiro', 'credito', 'pix', 'debito'];
+  const customers = ['', 'Marina', '', '', 'Seu Antônio', '', 'Cláudia', ''];
+  const sales: Sale[] = [];
+
+  for (let day = 2; day <= 28; day++) {
+    if (day % 7 === 0) continue; // loja fechada no domingo de exemplo
+    const perDay = 1 + (day % 3 === 0 ? 1 : 0);
+    for (let k = 0; k < perDay; k++) {
+      const items: Sale['items'] = [];
+      const count = (day + k) % 4 === 0 ? 2 : 1;
+      for (let i = 0; i < count; i++) {
+        const product = products[(day * 7 + k * 13 + i * 5) % products.length];
+        const left = stock.get(product.id) ?? 0;
+        const quantity = (day + i) % 5 === 0 ? 2 : 1;
+        if (left - quantity <= product.minStock) continue;
+        if (items.some((item) => item.productId === product.id)) continue;
+        stock.set(product.id, left - quantity);
+        items.push({
+          productId: product.id,
+          name: product.name,
+          quantity,
+          unitPrice: product.price,
+          unitCost: product.cost,
+        });
+      }
+      if (items.length === 0) continue;
+
+      const date = `2026-11-${String(day).padStart(2, '0')}`;
+      const sale: Sale = {
+        id: createId(),
+        number: sales.length + 1,
+        date,
+        createdAt: `${date}T${String(10 + k * 4).padStart(2, '0')}:30:00`,
+        items,
+        discount: day % 6 === 0 ? 10 : 0,
+        payment: payments[(day + k) % payments.length],
+        customer: customers[(day + k) % customers.length],
+        note: '',
+        canceled: false,
+      };
+      sales.push(sale);
+      items.forEach((item) =>
+        movements.push({
+          id: createId(),
+          productId: item.productId,
+          kind: 'venda',
+          quantity: -item.quantity,
+          date,
+          note: `Venda nº ${sale.number}`,
+          saleId: sale.id,
+        }),
+      );
+    }
+  }
+  return sales;
 }
 
 export function createEmptyData(): PanelData {
-  return { version: 1, sample: false, products: [], movements: [] };
+  return { version: 1, sample: false, products: [], movements: [], sales: [] };
+}
+
+// Dados salvos antes das vendas existirem ganham a lista vazia
+export function normalize(data: PanelData): PanelData {
+  return Array.isArray(data.sales) ? data : { ...data, sales: [] };
 }
 
 export function isPanelData(value: unknown): value is PanelData {

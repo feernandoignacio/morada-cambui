@@ -187,7 +187,16 @@ export function MovementHistory({
                     </td>
                     <td className={styles.note}>{m.note}</td>
                     <td className={styles.actions}>
-                      {m.kind === 'venda' ? null : blocked === m.id ? (
+                      {m.kind === 'venda' ? (
+                        m.saleId && (
+                          <Link
+                            href={`/painel/vendas/${m.saleId}`}
+                            className={styles.saleLink}
+                          >
+                            Ver venda
+                          </Link>
+                        )
+                      ) : blocked === m.id ? (
                         <span className={styles.blocked}>
                           Não dá para desfazer: o estoque ficaria negativo.
                         </span>

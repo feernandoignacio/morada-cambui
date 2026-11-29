@@ -1,0 +1,263 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.picker {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.results {
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+  border-top: 1px solid var(--verde);
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--linha);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.result:hover:not(:disabled) {
+  background: var(--creme-claro);
+}
+
+.result:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.resultName {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.resultName small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--folha);
+}
+
+.resultPrice {
+  white-space: nowrap;
+}
+
+.add {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--verde);
+  color: var(--creme);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.result:disabled .add {
+  background: var(--salvia);
+}
+
+.noResult {
+  padding: 16px 6px;
+  color: var(--folha);
+}
+
+.sale {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--creme-claro);
+}
+
+.title {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.emptyCart {
+  padding: 20px;
+  border: 1px dashed var(--salvia);
+  border-radius: 10px;
+  color: var(--folha);
+  text-align: center;
+}
+
+.cart {
+  border-top: 1px solid var(--verde);
+}
+
+.cartItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 110px 96px 24px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.cartName {
+  display: flex;
+  flex-direction: column;
+  font-weight: 500;
+}
+
+.cartName small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--folha);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #cfc2aa;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.stepper button {
+  width: 30px;
+  height: 32px;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.stepper button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.stepper span {
+  min-width: 26px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.price {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--folha);
+}
+
+.price :global(.input) {
+  height: 34px;
+  padding: 0 8px;
+  text-align: right;
+}
+
+.lineTotal {
+  text-align: right;
+  font-weight: 600;
+}
+
+.remove {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--folha);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: var(--perigo-fundo);
+  color: var(--perigo);
+}
+
+.totals div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+}
+
+.totals dt {
+  color: var(--folha);
+}
+
+.discount {
+  width: 120px;
+  height: 34px;
+  text-align: right;
+}
+
+.total {
+  margin-top: 6px;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--verde);
+}
+
+.total dt {
+  color: var(--verde);
+  font-weight: 700;
+}
+
+.total dd {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.payments {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.payments button {
+  height: 40px;
+  border: 1px solid #cfc2aa;
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.payments button:hover {
+  border-color: var(--verde);
+}
+
+.payments button[aria-pressed='true'] {
+  background: var(--verde);
+  border-color: var(--verde);
+  color: var(--creme);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.finish {
+  height: 48px;
+  font-size: 16px;
+}

@@ -1,8 +1,13 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { createEmptyData, createSampleData, isPanelData } from './sample';
-import type { Movement, PanelData, Product } from './types';
+import {
+  createEmptyData,
+  createSampleData,
+  isPanelData,
+  normalize,
+} from './sample';
+import type { Movement, PanelData, Product, Sale } from './types';
 
 // Por enquanto os dados ficam só neste navegador. Depois vão para o banco (Supabase).
 const STORAGE_KEY = 'morada-painel';
@@ -13,7 +18,7 @@ const listeners = new Set<() => void>();
 function load(): PanelData {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
-    if (isPanelData(saved)) return saved;
+    if (isPanelData(saved)) return normalize(saved);
   } catch {
     // Arquivo estragado: começa de novo com os exemplos
   }
@@ -150,6 +155,44 @@ export const actions = {
     update((current) => ({
       ...current,
       movements: current.movements.filter((movement) => movement.id !== id),
+    }));
+  },
+
+  // Registra a venda e dá baixa no estoque de cada item
+  addSale(sale: Omit<Sale, 'number'>): Sale {
+    let saved = { ...sale, number: 1 };
+    update((current) => {
+      const number =
+        current.sales.reduce((max, s) => Math.max(max, s.number), 0) + 1;
+      saved = { ...sale, number };
+      return {
+        ...current,
+        sales: [...current.sales, saved],
+        movements: [
+          ...current.movements,
+          ...sale.items.map((item, index) => ({
+            id: `${sale.id}-${index}`,
+            productId: item.productId,
+            kind: 'venda' as const,
+            quantity: -item.quantity,
+            date: sale.date,
+            note: `Venda nº ${number}`,
+            saleId: sale.id,
+          })),
+        ],
+      };
+    });
+    return saved;
+  },
+
+  // Cancelar devolve as peças ao estoque; a venda fica na lista marcada como cancelada
+  cancelSale(id: string) {
+    update((current) => ({
+      ...current,
+      sales: current.sales.map((sale) =>
+        sale.id === id ? { ...sale, canceled: true } : sale,
+      ),
+      movements: current.movements.filter((movement) => movement.saleId !== id),
     }));
   },
 
