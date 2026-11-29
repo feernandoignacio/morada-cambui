@@ -1,0 +1,161 @@
+.periods {
+  display: flex;
+  padding: 3px;
+  border: 1px solid #cfc2aa;
+  border-radius: 9px;
+  background: var(--creme-claro);
+}
+
+.periods button {
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.periods button[aria-pressed='true'] {
+  background: var(--verde);
+  color: var(--creme);
+}
+
+.range {
+  margin: -12px 0 18px;
+  font-size: 14px;
+  color: var(--folha);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--verde);
+}
+
+.figures div {
+  padding: 16px 12px 18px;
+  border-bottom: 1px solid var(--linha);
+  text-align: center;
+}
+
+.figures div:not(:nth-child(3n + 1)) {
+  border-left: 1px solid var(--linha);
+}
+
+.figures dt {
+  font-size: 14px;
+  color: var(--folha);
+  white-space: nowrap;
+}
+
+.figures dd {
+  margin-top: 6px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.figures small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--folha);
+}
+
+.negative {
+  color: var(--perigo);
+}
+
+.warning {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--alerta-fundo);
+  color: var(--alerta);
+  font-size: 13px;
+}
+
+.section {
+  margin-top: 40px;
+}
+
+.title {
+  margin-bottom: 12px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.hint {
+  margin: -6px 0 12px;
+  font-size: 13px;
+  color: var(--folha);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+
+.thirds {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 32px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--verde);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--folha);
+  text-align: left;
+}
+
+.table td {
+  padding: 9px 6px;
+  border-bottom: 1px solid var(--linha);
+  font-size: 14px;
+}
+
+.name {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.thumb {
+  width: 44px;
+}
+
+.link {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--terracota);
+}
+
+.right {
+  text-align: right !important;
+}
+
+.none {
+  padding: 18px;
+  border: 1px dashed var(--salvia);
+  border-radius: 10px;
+  color: var(--folha);
+  font-size: 14px;
+}
+
+.more {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--folha);
+}
