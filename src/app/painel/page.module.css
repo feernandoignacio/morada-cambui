@@ -154,3 +154,9 @@
   border: 1px dashed var(--salvia);
   border-radius: 12px;
 }
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

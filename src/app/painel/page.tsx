@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { stockOf, stockStatus, usePanelData } from '@/lib/store';
+import { actions, stockOf, stockStatus, usePanelData } from '@/lib/store';
 import { formatMoney } from '@/lib/format';
 import { CATEGORIES } from '@/lib/types';
 import { Loading } from './_components/Loading';
@@ -56,9 +56,20 @@ export default function OverviewPage() {
       {products.length === 0 ? (
         <div className={styles.empty}>
           <p>Nenhum produto cadastrado ainda.</p>
-          <Link href="/painel/produtos/novo" className="btn btn-primary">
-            Cadastrar o primeiro produto
-          </Link>
+          <div className={styles.emptyActions}>
+            <Link href="/painel/produtos/novo" className="btn btn-primary">
+              Cadastrar o primeiro produto
+            </Link>
+            {data.products.length === 0 && (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => actions.restoreSample()}
+              >
+                Colocar os exemplos de novo
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <>
