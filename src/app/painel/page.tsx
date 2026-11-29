@@ -62,13 +62,13 @@ export default function OverviewPage() {
         </div>
       ) : (
         <>
-          <dl className={styles.figures}>
+          <dl className={styles.summary}>
             <div>
               <dt>Produtos à venda</dt>
               <dd className="num">{products.length}</dd>
             </div>
             <div>
-              <dt>Peças em estoque</dt>
+              <dt>Peças na loja</dt>
               <dd className="num">{pieces}</dd>
             </div>
             <div>
@@ -76,7 +76,7 @@ export default function OverviewPage() {
               <dd className="num">{formatMoney(saleValue)}</dd>
             </div>
             <div>
-              <dt>Valor pago pelo estoque</dt>
+              <dt>Pago por esse estoque (custo)</dt>
               <dd className="num">{formatMoney(costValue)}</dd>
             </div>
           </dl>
@@ -98,13 +98,13 @@ export default function OverviewPage() {
 
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Por categoria</h2>
-            <table className={styles.table}>
+            <table className="ledger">
               <thead>
                 <tr>
                   <th>Categoria</th>
-                  <th className={styles.right}>Produtos</th>
-                  <th className={styles.right}>Peças</th>
-                  <th className={styles.right}>Valor (preço de venda)</th>
+                  <th className="money">Produtos</th>
+                  <th className="money">Peças</th>
+                  <th className="money">Valor (preço de venda)</th>
                 </tr>
               </thead>
               <tbody>
@@ -115,11 +115,9 @@ export default function OverviewPage() {
                         {row.label}
                       </Link>
                     </td>
-                    <td className={`${styles.right} num`}>{row.count}</td>
-                    <td className={`${styles.right} num`}>{row.pieces}</td>
-                    <td className={`${styles.right} num`}>
-                      {formatMoney(row.value)}
-                    </td>
+                    <td className="money">{row.count}</td>
+                    <td className="money">{row.pieces}</td>
+                    <td className="money">{formatMoney(row.value)}</td>
                   </tr>
                 ))}
               </tbody>

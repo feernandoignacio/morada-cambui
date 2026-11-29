@@ -130,13 +130,13 @@ export function ProductList() {
             : 'Nenhum produto encontrado com esses filtros.'}
         </p>
       ) : (
-        <table className={styles.table}>
+        <table className={`ledger ${styles.table}`}>
           <thead>
             <tr>
               <th colSpan={2}>Produto</th>
               <th>Categoria</th>
-              <th className={styles.right}>Preço</th>
-              <th className={styles.right}>Estoque</th>
+              <th className="money">Preço</th>
+              <th className="money">Estoque</th>
               <th>Situação</th>
             </tr>
           </thead>
@@ -160,10 +160,8 @@ export function ProductList() {
                   <small className={styles.code}>{p.code}</small>
                 </td>
                 <td>{categoryLabel(p.category)}</td>
-                <td className={`${styles.right} num`}>
-                  {formatMoney(p.price)}
-                </td>
-                <td className={`${styles.right} num`}>{p.stock}</td>
+                <td className="money">{formatMoney(p.price)}</td>
+                <td className="money">{p.stock}</td>
                 <td>
                   {p.active ? (
                     <span className={`status status-${p.status}`}>

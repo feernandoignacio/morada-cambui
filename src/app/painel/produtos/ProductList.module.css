@@ -1,9 +1,9 @@
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
+  align-items: flex-end;
+  gap: 16px 28px;
+  margin-bottom: 22px;
 }
 
 .search {
@@ -14,56 +14,38 @@
   flex: 0 0 220px;
 }
 
+/* Filtros de situação como marcadores de página */
 .views {
   display: flex;
-  padding: 3px;
-  border: 1px solid #cfc2aa;
-  border-radius: 9px;
-  background: var(--creme-claro);
+  gap: 4px;
 }
 
 .views button {
-  height: 34px;
+  height: 36px;
   padding: 0 12px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 6px;
   background: none;
   cursor: pointer;
   white-space: nowrap;
+  color: var(--folha);
 }
 
 .views button span {
-  color: var(--folha);
   font-size: 13px;
+}
+
+.views button:hover {
+  color: var(--verde);
+  background: rgba(243, 230, 184, 0.5);
 }
 
 .views button[aria-pressed='true'] {
-  background: var(--verde);
-  color: var(--creme);
-}
-
-.views button[aria-pressed='true'] span {
-  color: #c9cdbd;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.table th {
-  padding: 10px 8px;
-  border-bottom: 1px solid var(--verde);
-  font-size: 13px;
+  background: #f3e6b8;
+  color: var(--verde);
   font-weight: 500;
-  color: var(--folha);
-  text-align: left;
-}
-
-.table td {
-  padding: 8px;
-  border-bottom: 1px solid var(--linha);
-  vertical-align: middle;
+  box-shadow: 0 3px 8px rgba(62, 43, 20, 0.12);
+  transform: rotate(-1deg);
 }
 
 .table tbody tr {
@@ -71,7 +53,7 @@
 }
 
 .table tbody tr:hover {
-  background: var(--creme-claro);
+  background: rgba(243, 230, 184, 0.45);
 }
 
 .thumbCell {
@@ -94,18 +76,14 @@
   color: var(--folha);
 }
 
-.right {
-  text-align: right !important;
-}
-
 .inactive {
   font-size: 13px;
   color: var(--folha);
 }
 
 .none {
-  padding: 24px;
-  border: 1px dashed var(--salvia);
-  border-radius: 12px;
+  padding: 20px 0;
+  border-top: 3px double var(--verde);
+  border-bottom: 1px solid var(--linha);
   color: var(--folha);
 }
