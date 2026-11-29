@@ -118,12 +118,11 @@ textarea {
   padding: 0;
   background: none;
   color: var(--folha);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration: none;
 }
 
 .btn-quiet:hover {
-  color: var(--verde);
+  color: var(--terracota);
 }
 
 .btn-danger {
