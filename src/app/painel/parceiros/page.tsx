@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { formatDate, formatMoney } from '@/lib/format';
+import { partnerUrl } from '@/lib/routes';
 import { partnerSummary, usePanelData } from '@/lib/store';
-import { partnerKindLabel } from '@/lib/types';
+import { partnerKindLabel, partnerMatches } from '@/lib/types';
 import { Loading } from '../_components/Loading';
 import { PageHeader } from '../_components/PageHeader';
 import { PartnerTiers } from './PartnerTiers';
@@ -23,16 +24,9 @@ export default function PartnersPage() {
 
   const all = data.partners;
   const active = all.filter((p) => p.active);
-  const term = search.trim().toLowerCase();
   const rows = all
     .filter((p) => (view === 'inativos' ? !p.active : p.active))
-    .filter(
-      (p) =>
-        !term ||
-        p.name.toLowerCase().includes(term) ||
-        p.city.toLowerCase().includes(term) ||
-        p.phone.includes(term),
-    )
+    .filter((p) => partnerMatches(p, search))
     .map((p) => ({ ...p, summary: partnerSummary(data, p.id) }))
     .sort((a, b) => b.summary.total - a.summary.total);
 
@@ -61,7 +55,7 @@ export default function PartnersPage() {
           <input
             className="input"
             type="search"
-            placeholder="Buscar por nome, cidade ou telefone"
+            placeholder="Buscar por nome, CPF ou CNPJ, cidade ou telefone"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -105,13 +99,10 @@ export default function PartnersPage() {
           </thead>
           <tbody>
             {rows.map((p) => (
-              <tr
-                key={p.id}
-                onClick={() => router.push(`/painel/parceiros/${p.id}`)}
-              >
+              <tr key={p.id} onClick={() => router.push(partnerUrl(p.id))}>
                 <td>
                   <Link
-                    href={`/painel/parceiros/${p.id}`}
+                    href={partnerUrl(p.id)}
                     className={styles.name}
                     onClick={(event) => event.stopPropagation()}
                   >
@@ -119,6 +110,7 @@ export default function PartnersPage() {
                   </Link>
                   <small className={styles.kind}>
                     {partnerKindLabel(p.kind)}
+                    {p.document && `, ${p.document}`}
                   </small>
                 </td>
                 <td className="num">{p.phone || '-'}</td>

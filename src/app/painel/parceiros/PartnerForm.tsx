@@ -3,7 +3,14 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { createId, formatDate, formatMoney, todayISO } from '@/lib/format';
+import {
+  createId,
+  formatDate,
+  formatDocument,
+  formatMoney,
+  todayISO,
+} from '@/lib/format';
+import { saleUrl } from '@/lib/routes';
 import { actions, partnerSummary } from '@/lib/store';
 import {
   PARTNER_KINDS,
@@ -46,7 +53,7 @@ export function PartnerForm({ data, partner }: Props) {
       kind,
       phone: phone.trim(),
       city: city.trim(),
-      document: document.trim(),
+      document: formatDocument(document),
       note: note.trim(),
       active,
       createdAt: partner?.createdAt ?? todayISO(),
@@ -122,6 +129,7 @@ export function PartnerForm({ data, partner }: Props) {
             inputMode="numeric"
             value={document}
             onChange={(event) => setDocument(event.target.value)}
+            onBlur={() => setDocument(formatDocument(document))}
             placeholder="Opcional"
           />
         </label>
@@ -196,7 +204,7 @@ export function PartnerForm({ data, partner }: Props) {
             <ul className={styles.sales}>
               {summary.sales.slice(0, 8).map((sale) => (
                 <li key={sale.id}>
-                  <Link href={`/painel/vendas/${sale.id}`}>
+                  <Link href={saleUrl(sale.id)}>
                     <span>
                       Venda nº {sale.number}
                       <small>

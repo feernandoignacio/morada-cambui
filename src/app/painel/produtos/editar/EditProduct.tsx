@@ -1,15 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { usePanelData } from '@/lib/store';
 import { Loading } from '../../_components/Loading';
 import { PageHeader } from '../../_components/PageHeader';
 import { ProductForm } from '../ProductForm';
 
-export default function EditProductPage() {
+export function EditProduct() {
   const data = usePanelData();
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get('id') ?? '';
 
   if (!data) return <Loading />;
 

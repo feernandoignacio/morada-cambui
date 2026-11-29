@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { formatDate } from '@/lib/format';
+import { saleUrl } from '@/lib/routes';
 import { actions, stockOf } from '@/lib/store';
 import { MOVEMENT_LABEL, type MovementKind, type PanelData } from '@/lib/types';
 import { Thumb } from '../_components/Thumb';
@@ -190,7 +191,7 @@ export function MovementHistory({
                       {m.kind === 'venda' ? (
                         m.saleId && (
                           <Link
-                            href={`/painel/vendas/${m.saleId}`}
+                            href={saleUrl(m.saleId)}
                             className={styles.saleLink}
                           >
                             Ver venda

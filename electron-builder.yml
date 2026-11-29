@@ -1,0 +1,24 @@
+appId: com.rignstudio.moradacambui
+productName: Morada Cambui
+directories:
+  output: dist
+# Só entra no instalador o painel pronto (out), o Electron compilado e o ícone
+files:
+  - out/**
+  - electron-dist/**
+  - electron/icon.png
+  - package.json
+win:
+  executableName: morada-cambui
+  icon: electron/icon.ico
+nsis:
+  # Instalador sai como Morada-Cambui.exe, sem a versão no nome
+  artifactName: Morada-Cambui.${ext}
+  shortcutName: Morada Cambuí
+  uninstallDisplayName: Morada Cambuí
+  createDesktopShortcut: always
+npmRebuild: false
+publish:
+  provider: github
+  owner: feernandoignacio
+  repo: morada-cambui

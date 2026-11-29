@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { formatMoney } from '@/lib/format';
+import { productUrl } from '@/lib/routes';
 import { usePanelData } from '@/lib/store';
 import { CATEGORIES, categoryLabel, type Category } from '@/lib/types';
 import { Loading } from '../_components/Loading';
@@ -127,16 +128,13 @@ export function ProductList() {
           </thead>
           <tbody>
             {rows.map((p) => (
-              <tr
-                key={p.id}
-                onClick={() => router.push(`/painel/produtos/${p.id}`)}
-              >
+              <tr key={p.id} onClick={() => router.push(productUrl(p.id))}>
                 <td className={styles.thumbCell}>
                   <Thumb src={p.image} name={p.name} />
                 </td>
                 <td>
                   <Link
-                    href={`/painel/produtos/${p.id}`}
+                    href={productUrl(p.id)}
                     className={styles.name}
                     onClick={(event) => event.stopPropagation()}
                   >

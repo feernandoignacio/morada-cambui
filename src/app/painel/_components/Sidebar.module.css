@@ -64,3 +64,8 @@ a.link:hover {
   white-space: nowrap;
   color: rgba(245, 237, 224, 0.45);
 }
+
+.credit span {
+  display: block;
+  margin-top: 2px;
+}

@@ -1,0 +1,18 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px 48px;
+  background: var(--verde);
+  color: var(--creme);
+  font-size: 14px;
+}
+
+.bar p {
+  max-width: 70ch;
+}
+
+.bar :global(.btn) {
+  height: 34px;
+}

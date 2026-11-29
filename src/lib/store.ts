@@ -7,6 +7,7 @@ import {
   isPanelData,
   normalize,
 } from './sample';
+import { desktopApi, type DesktopApi } from './desktop';
 import {
   saleTotal,
   type Movement,
@@ -17,25 +18,60 @@ import {
   type Sale,
 } from './types';
 
-// Por enquanto os dados ficam só neste navegador. Depois vão para o banco (Supabase).
+// No navegador os dados ficam no localStorage. No app de desktop ficam num
+// arquivo na pasta do app, sem o limite de espaço do navegador (fotos).
+// Depois vão para o banco (Supabase).
 const STORAGE_KEY = 'morada-painel';
 
 let data: PanelData | null = null;
+let desktopLoading = false;
+let desktopWrites: Promise<void> = Promise.resolve();
 const listeners = new Set<() => void>();
 
-function load(): PanelData {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
-    if (isPanelData(saved)) return normalize(saved);
-  } catch {
-    // Arquivo estragado: começa de novo com os exemplos
-  }
+function notify() {
+  listeners.forEach((listener) => listener());
+}
+
+function fromSaved(saved: unknown): PanelData {
+  if (isPanelData(saved)) return normalize(saved);
+  // Primeira vez abrindo ou arquivo estragado: começa com os exemplos
   const fresh = createSampleData();
   save(fresh);
   return fresh;
 }
 
+function loadBrowser(): PanelData {
+  try {
+    return fromSaved(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'));
+  } catch {
+    return fromSaved(null);
+  }
+}
+
+// O arquivo do app é lido uma vez, sem travar a tela (mostra "Carregando")
+function loadDesktop(api: DesktopApi) {
+  if (desktopLoading) return;
+  desktopLoading = true;
+  api
+    .loadData()
+    .catch(() => null)
+    .then((saved) => {
+      data = fromSaved(saved);
+      notify();
+    });
+}
+
 function save(next: PanelData) {
+  const api = desktopApi();
+  if (api) {
+    // Uma gravação por vez, na ordem em que aconteceram
+    desktopWrites = desktopWrites
+      .then(() => api.saveData(next))
+      .catch(() => {
+        alert('Não foi possível salvar os dados no computador.');
+      });
+    return;
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
@@ -51,7 +87,13 @@ function subscribe(listener: () => void) {
 }
 
 function getSnapshot() {
-  if (!data) data = load();
+  if (data) return data;
+  const api = desktopApi();
+  if (api) {
+    loadDesktop(api);
+    return null;
+  }
+  data = loadBrowser();
   return data;
 }
 
@@ -65,9 +107,11 @@ export function usePanelData(): PanelData | null {
 }
 
 function update(change: (current: PanelData) => PanelData) {
-  data = change(getSnapshot());
+  const current = getSnapshot();
+  if (!current) return; // app ainda lendo o arquivo
+  data = change(current);
   save(data);
-  listeners.forEach((listener) => listener());
+  notify();
 }
 
 // Quantidade em estoque = soma de todos os movimentos do produto

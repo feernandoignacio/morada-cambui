@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { formatDate, formatMoney, formatPercent } from '@/lib/format';
 import { actions, usePanelData } from '@/lib/store';
 import { channelLabel } from '@/lib/channels';
+import { partnerUrl } from '@/lib/routes';
 import {
   partnerDiscountValue,
   paymentLabel,
@@ -19,8 +20,9 @@ import styles from './SaleDetail.module.css';
 
 export function SaleDetail() {
   const data = usePanelData();
-  const { id } = useParams<{ id: string }>();
-  const isNew = useSearchParams().get('nova') === '1';
+  const params = useSearchParams();
+  const id = params.get('id') ?? '';
+  const isNew = params.get('nova') === '1';
   const [confirming, setConfirming] = useState(false);
 
   if (!data) return <Loading />;
@@ -168,10 +170,7 @@ export function SaleDetail() {
           </dl>
 
           {partner && (
-            <Link
-              href={`/painel/parceiros/${partner.id}`}
-              className={styles.partnerLink}
-            >
+            <Link href={partnerUrl(partner.id)} className={styles.partnerLink}>
               Ver parceiro {partner.name}
             </Link>
           )}

@@ -19,11 +19,13 @@ import {
   type MlListing,
   unitFeeRule,
 } from '@/lib/channels';
+import { saleUrl } from '@/lib/routes';
 import { actions, stockOf } from '@/lib/store';
 import {
   PAYMENTS,
   partnerDiscountValue,
   partnerKindLabel,
+  partnerMatches,
   partnerTierFor,
   type PanelData,
   type PartnerTier,
@@ -51,6 +53,18 @@ export function SaleForm({ data, initialPartnerId = '' }: Props) {
   const [partnerId, setPartnerId] = useState(
     partners.some((p) => p.id === initialPartnerId) ? initialPartnerId : '',
   );
+  const [partnerSearch, setPartnerSearch] = useState('');
+  // A busca filtra a lista; o parceiro já escolhido continua nela
+  const partnerOptions = partners.filter(
+    (p) => p.id === partnerId || partnerMatches(p, partnerSearch),
+  );
+
+  const searchPartner = (text: string) => {
+    setPartnerSearch(text);
+    const found = partners.filter((p) => partnerMatches(p, text));
+    // Achou só um: já escolhe ele
+    if (text.trim() && found.length === 1) setPartnerId(found[0].id);
+  };
   const [search, setSearch] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [discount, setDiscount] = useState('');
@@ -185,7 +199,7 @@ export function SaleForm({ data, initialPartnerId = '' }: Props) {
       note: note.trim(),
       canceled: false,
     });
-    router.push(`/painel/vendas/${sale.id}?nova=1`);
+    router.push(saleUrl(sale.id, true));
   };
 
   return (
@@ -246,26 +260,43 @@ export function SaleForm({ data, initialPartnerId = '' }: Props) {
       <section className={styles.sale}>
         <h2 className={styles.title}>Nesta venda</h2>
 
-        <label className={`field ${styles.partner}`}>
-          <span>Parceiro</span>
+        <div className={`field ${styles.partner}`}>
+          <label htmlFor="partner">Parceiro</label>
+          {partners.length > 0 && (
+            <input
+              className="input"
+              type="search"
+              aria-label="Buscar parceiro"
+              placeholder="Buscar por nome, CPF ou CNPJ"
+              value={partnerSearch}
+              onChange={(event) => searchPartner(event.target.value)}
+            />
+          )}
           <select
+            id="partner"
             className="input"
             value={partnerId}
             onChange={(event) => setPartnerId(event.target.value)}
           >
             <option value="">Nenhum, cliente comum</option>
-            {partners.map((p) => (
+            {partnerOptions.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} ({partnerKindLabel(p.kind)})
+                {p.name} ({partnerKindLabel(p.kind)}
+                {p.document && `, ${p.document}`})
               </option>
             ))}
           </select>
-          {partners.length === 0 && (
+          {partners.length === 0 ? (
             <small>
               Cadastre parceiros na aba Parceiros para dar desconto.
             </small>
+          ) : (
+            partnerSearch.trim() &&
+            partnerOptions.length === 0 && (
+              <small>Nenhum parceiro com esse nome, CPF ou CNPJ.</small>
+            )
           )}
-        </label>
+        </div>
 
         {cart.length === 0 ? (
           <p className={styles.emptyCart}>

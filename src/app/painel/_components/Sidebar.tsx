@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useAppVersion } from './UpdateNotice';
 import styles from './Sidebar.module.css';
 
 const LINKS = [
@@ -15,7 +16,9 @@ const LINKS = [
 ];
 
 export function Sidebar() {
-  const pathname = usePathname();
+  // Sem a barra do final, que o app e a Vercel colocam nos endereços
+  const pathname = usePathname().replace(/\/$/, '') || '/';
+  const version = useAppVersion();
 
   // "Visão geral" só fica marcada na própria página; as outras valem para as subpáginas
   const isActive = (href: string) =>
@@ -56,7 +59,10 @@ export function Sidebar() {
         </ul>
       </nav>
 
-      <p className={styles.credit}>Desenvolvido por Lucas Fernando</p>
+      <p className={styles.credit}>
+        Desenvolvido por Lucas Fernando
+        {version && <span>Versão {version}</span>}
+      </p>
     </aside>
   );
 }

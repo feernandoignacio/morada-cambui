@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { formatDate, formatMoney, todayISO } from '@/lib/format';
+import { saleUrl } from '@/lib/routes';
 import { usePanelData } from '@/lib/store';
 import { channelLabel } from '@/lib/channels';
 import { paymentLabel, saleTotal, type Sale } from '@/lib/types';
@@ -159,11 +160,11 @@ export default function SalesPage() {
                   <tr
                     key={sale.id}
                     className={sale.canceled ? styles.canceled : undefined}
-                    onClick={() => router.push(`/painel/vendas/${sale.id}`)}
+                    onClick={() => router.push(saleUrl(sale.id))}
                   >
                     <td className="num">
                       <Link
-                        href={`/painel/vendas/${sale.id}`}
+                        href={saleUrl(sale.id)}
                         className={styles.number}
                         onClick={(event) => event.stopPropagation()}
                       >

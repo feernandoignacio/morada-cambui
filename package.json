@@ -1,24 +1,32 @@
 {
   "name": "morada-cambui",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
+  "description": "Morada Cambuí panel: products, stock, sales, partners and reports",
+  "author": "Lucas Fernando",
+  "main": "electron-dist/main.js",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build:electron": "tsc -p electron",
+    "app": "npm run build && npm run build:electron && install-electron && electron .",
+    "build:win": "npm run build && npm run build:electron && electron-builder --win"
   },
   "dependencies": {
-    "next": "16.4.6",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "electron": "^44.11.6",
+    "electron-builder": "^26.18.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
     "typescript": "^5"
   }
 }

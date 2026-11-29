@@ -1,16 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { usePanelData } from '@/lib/store';
 import { partnerKindLabel } from '@/lib/types';
 import { Loading } from '../../_components/Loading';
 import { PageHeader } from '../../_components/PageHeader';
 import { PartnerForm } from '../PartnerForm';
 
-export default function EditPartnerPage() {
+export function EditPartner() {
   const data = usePanelData();
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get('id') ?? '';
 
   if (!data) return <Loading />;
 

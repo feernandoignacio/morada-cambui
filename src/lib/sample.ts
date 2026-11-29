@@ -208,6 +208,7 @@ function createSamplePartners(): Partner[] {
       ...base,
       id: createId(),
       name: 'Floricultura Recanto Verde',
+      document: '11.222.333/0001-81',
       kind: 'lojista',
       phone: '(19) 90000-1111',
       city: 'Americana',

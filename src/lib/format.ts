@@ -41,3 +41,17 @@ export function createId() {
 export function formatPercent(value: number) {
   return `${String(Math.round(value * 1000) / 10).replace('.', ',')}%`;
 }
+
+export function onlyDigits(text: string) {
+  return text.replace(/\D/g, '');
+}
+
+// CPF (11 números) e CNPJ (14 números) ganham pontos e traço; o resto fica como veio
+export function formatDocument(text: string) {
+  const d = onlyDigits(text);
+  if (d.length === 11)
+    return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+  if (d.length === 14)
+    return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+  return text.trim();
+}

@@ -380,6 +380,7 @@
   color: var(--perigo);
 }
 
+.partner input,
 .partner select {
   height: 40px;
 }

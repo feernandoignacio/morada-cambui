@@ -186,3 +186,17 @@ export const ADJUST_REASONS = [
 export function saleReceived(sale: Pick<Sale, 'items' | 'discount' | 'fee'>) {
   return Math.max(saleTotal(sale) - sale.fee, 0);
 }
+
+// Busca de parceiro por nome, CPF ou CNPJ (com ou sem pontos), cidade ou telefone
+export function partnerMatches(partner: Partner, search: string) {
+  const term = search.trim().toLowerCase();
+  if (!term) return true;
+  const digits = term.replace(/\D/g, '');
+  return (
+    partner.name.toLowerCase().includes(term) ||
+    partner.city.toLowerCase().includes(term) ||
+    (digits.length >= 3 &&
+      (partner.document.replace(/\D/g, '').includes(digits) ||
+        partner.phone.replace(/\D/g, '').includes(digits)))
+  );
+}
