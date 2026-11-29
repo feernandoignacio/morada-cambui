@@ -137,7 +137,11 @@
 }
 
 .table a {
-  text-underline-offset: 4px;
+  text-decoration: none;
+}
+
+.table a:hover {
+  color: var(--terracota);
 }
 
 .right {
