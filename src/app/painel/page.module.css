@@ -7,11 +7,8 @@
 }
 
 .figures div {
-  padding: 18px 20px 20px;
-}
-
-.figures div:first-child {
-  padding-left: 0;
+  padding: 18px 12px 20px;
+  text-align: center;
 }
 
 .figures div + div {
@@ -21,6 +18,8 @@
 .figures dt {
   font-size: 14px;
   color: var(--folha);
+  /* Título sempre em uma linha, para os valores ficarem alinhados */
+  white-space: nowrap;
 }
 
 .figures dd {
