@@ -254,7 +254,7 @@ export function ProductForm({ data, product }: Props) {
 
       <aside className={styles.side}>
         <div className={styles.photo}>
-          <Thumb src={image} name={name || '?'} size={276} />
+          <Thumb src={image} name={name || '?'} size={300} />
         </div>
         <input
           ref={fileRef}
