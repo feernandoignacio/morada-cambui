@@ -8,7 +8,7 @@ import styles from './Sidebar.module.css';
 const LINKS = [
   { href: '/painel', label: 'Visão geral', ready: true },
   { href: '/painel/produtos', label: 'Produtos', ready: true },
-  { href: '/painel/estoque', label: 'Estoque', ready: false },
+  { href: '/painel/estoque', label: 'Estoque', ready: true },
   { href: '/painel/vendas', label: 'Vendas', ready: false },
   { href: '/painel/relatorios', label: 'Relatórios', ready: false },
 ];

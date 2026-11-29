@@ -1,0 +1,9 @@
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 32px;
+  border: 1px dashed var(--salvia);
+  border-radius: 12px;
+}

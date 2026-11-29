@@ -5,7 +5,7 @@ Admin panel for Morada Cambuí, a store of pots, planters and garden pieces. The
 ## Status
 
 - [x] Stage 1: panel structure, overview and products (create, edit, photo, price, cost, minimum stock)
-- [ ] Stage 2: stock (incoming goods, adjustments, low stock alerts)
+- [x] Stage 2: stock (incoming goods, adjustments by counting, movement history with undo)
 - [ ] Stage 3: sales
 - [ ] Stage 4: reports
 - [ ] Stage 5: login and database (Supabase)
@@ -31,7 +31,7 @@ Open http://localhost:3000. It redirects to `/painel`.
 
 ```
 src/
-  app/painel/        panel pages (overview, products)
+  app/painel/        panel pages (overview, products, stock)
   app/painel/_components/  sidebar, page header, thumbnails
   lib/               types, browser store, sample data, formatting
 public/images/

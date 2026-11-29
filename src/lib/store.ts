@@ -130,6 +130,29 @@ export const actions = {
     });
   },
 
+  // Entrada de mercadoria ou ajuste. Se veio custo novo, atualiza o custo do produto.
+  addMovement(movement: Movement, newCost?: number) {
+    update((current) => ({
+      ...current,
+      movements: [...current.movements, movement],
+      products:
+        newCost === undefined
+          ? current.products
+          : current.products.map((item) =>
+              item.id === movement.productId
+                ? { ...item, cost: newCost }
+                : item,
+            ),
+    }));
+  },
+
+  removeMovement(id: string) {
+    update((current) => ({
+      ...current,
+      movements: current.movements.filter((movement) => movement.id !== id),
+    }));
+  },
+
   clearSample() {
     update(() => createEmptyData());
   },

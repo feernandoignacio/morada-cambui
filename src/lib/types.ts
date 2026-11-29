@@ -54,3 +54,18 @@ export const CATEGORIES: { value: Category; label: string }[] = [
 export function categoryLabel(category: Category) {
   return CATEGORIES.find((item) => item.value === category)?.label ?? '';
 }
+
+export const MOVEMENT_LABEL: Record<MovementKind, string> = {
+  entrada: 'Entrada',
+  ajuste: 'Ajuste',
+  venda: 'Venda',
+};
+
+// Motivos de ajuste, para o histórico explicar por que a quantidade mudou
+export const ADJUST_REASONS = [
+  'Contagem do estoque',
+  'Peça quebrada',
+  'Perda ou sumiço',
+  'Uso na loja ou brinde',
+  'Outro',
+];

@@ -174,10 +174,14 @@ export function ProductForm({ data, product }: Props) {
               <p className={`${styles.stock} num`}>
                 {currentStock} {currentStock === 1 ? 'peça' : 'peças'}
               </p>
-              <small>
-                A quantidade muda pela tela de Estoque, que vem na próxima
-                etapa.
-              </small>
+              {product && (
+                <Link
+                  href={`/painel/estoque?produto=${product.id}`}
+                  className={styles.stockLink}
+                >
+                  Registrar entrada, ajuste ou ver o histórico
+                </Link>
+              )}
             </div>
           ) : (
             <label className="field">

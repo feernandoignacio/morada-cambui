@@ -103,3 +103,14 @@
   font-size: 13px;
   color: var(--folha);
 }
+
+.stockLink {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--terracota);
+  text-decoration: none;
+}
+
+.stockLink:hover {
+  color: var(--terracota-escuro);
+}
