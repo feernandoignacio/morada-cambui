@@ -375,3 +375,7 @@
   border-color: var(--verde);
   color: var(--creme);
 }
+
+.cartName .feeLine {
+  color: var(--perigo);
+}

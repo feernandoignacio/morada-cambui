@@ -16,6 +16,7 @@ import {
   ONLINE_CHANNELS,
   type Channel,
   type MlListing,
+  unitFeeRule,
 } from '@/lib/channels';
 import { actions, stockOf } from '@/lib/store';
 import {
@@ -69,6 +70,9 @@ export function SaleForm({ data }: { data: PanelData }) {
     quantity: item.quantity,
     unitPrice: priceOf(item),
   }));
+  // O desconto é dividido entre as peças, como no cálculo da taxa
+  const discountRatio =
+    subtotal > 0 ? Math.max(subtotal - (parsedDiscount ?? 0), 0) / subtotal : 1;
   const fee = channelFee(channel, feeItems, parsedDiscount ?? 0, listing);
   const received = Math.max(total - fee, 0);
 
@@ -226,6 +230,11 @@ export function SaleForm({ data }: { data: PanelData }) {
                 <span className={styles.cartName}>
                   {item.name}
                   <small>{item.stock} em estoque</small>
+                  <FeeLine
+                    channel={channel}
+                    listing={listing}
+                    price={priceOf(item) * discountRatio}
+                  />
                 </span>
                 <span className={styles.stepper}>
                   <button
@@ -444,5 +453,26 @@ export function SaleForm({ data }: { data: PanelData }) {
         </button>
       </section>
     </div>
+  );
+}
+
+// Quanto a plataforma tira de cada peça, com a regra usada na conta
+function FeeLine({
+  channel,
+  listing,
+  price,
+}: {
+  channel: Channel;
+  listing: MlListing;
+  price: number;
+}) {
+  const rule = unitFeeRule(channel, price, listing);
+  if (!rule || price <= 0) return null;
+  const percent = `${String(Math.round(rule.percent * 1000) / 10).replace('.', ',')}%`;
+  return (
+    <small className={styles.feeLine}>
+      Taxa por peça: {formatMoney(rule.perUnit)} ({percent}
+      {rule.fixed > 0 ? ` + ${formatMoney(rule.fixed)}` : ''})
+    </small>
   );
 }

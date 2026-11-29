@@ -60,12 +60,10 @@ export function channelFee(
   if (subtotal <= 0) return 0;
   const ratio = Math.max(subtotal - discount, 0) / subtotal;
 
+  // Soma a taxa de cada peça já arredondada, para bater com o que aparece em cada item
   const fee = items.reduce((sum, item) => {
-    const price = item.unitPrice * ratio;
-    if (channel === 'mercadolivre')
-      return sum + item.quantity * price * ML_PERCENT[listing];
-    const rule = channel === 'shopee' ? shopeeRule(price) : tiktokRule(price);
-    return sum + item.quantity * (price * rule.percent + rule.fixed);
+    const rule = unitFeeRule(channel, item.unitPrice * ratio, listing);
+    return sum + item.quantity * (rule?.perUnit ?? 0);
   }, 0);
   return Math.round(fee * 100) / 100;
 }
@@ -82,4 +80,21 @@ export function feeHint(
       : '17% por venda (Premium)';
   if (channel === 'shopee') return '14% a 20% + valor fixo por peça';
   return '6% a 10% + R$ 4 ou R$ 6 por peça';
+}
+
+// Regra aplicada a uma peça desse preço: porcentagem, valor fixo e taxa da peça
+export function unitFeeRule(
+  channel: Channel,
+  price: number,
+  listing: MlListing = 'classico',
+) {
+  if (channel === 'loja' || channel === 'site') return null;
+  const rule =
+    channel === 'mercadolivre'
+      ? { percent: ML_PERCENT[listing], fixed: 0 }
+      : channel === 'shopee'
+        ? shopeeRule(price)
+        : tiktokRule(price);
+  const perUnit = Math.round((price * rule.percent + rule.fixed) * 100) / 100;
+  return { ...rule, perUnit };
 }
