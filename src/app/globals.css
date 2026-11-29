@@ -1,5 +1,7 @@
 /* Identidade da Morada Cambuí */
 :root {
+  /* Títulos e textos usam a mesma fonte */
+  --font-title: var(--font-body);
   --verde: #2e4130;
   --folha: #566554;
   --salvia: #7c8a6e;
@@ -28,8 +30,8 @@ body {
   background: var(--creme);
   color: var(--verde);
   font-family: var(--font-body), system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 

@@ -25,9 +25,9 @@
 .figures dd {
   margin-top: 6px;
   font-family: var(--font-title), serif;
-  font-size: 2.2rem;
-  font-weight: 500;
-  line-height: 1;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
   font-variant-numeric: lining-nums;
 }
 
@@ -46,9 +46,9 @@
   align-items: baseline;
   gap: 10px;
   font-family: var(--font-title), serif;
-  font-weight: 500;
-  font-size: 1.7rem;
-  line-height: 1.1;
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.2;
 }
 
 .sectionTitle span {

@@ -7,7 +7,8 @@
   border: 1px solid var(--linha);
   overflow: hidden;
   font-family: var(--font-title), serif;
-  font-size: 1.3rem;
+  font-size: 1.1rem;
+  font-weight: 600;
   color: var(--salvia);
 }
 

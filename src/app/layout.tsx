@@ -2,26 +2,14 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 
-// Fontes da identidade visual, guardadas no projeto (não dependem do Google)
-const cormorant = localFont({
-  variable: '--font-title',
-  src: [
-    {
-      path: '../fonts/cormorant-garamond-latin-400-normal.woff2',
-      weight: '400',
-    },
-    {
-      path: '../fonts/cormorant-garamond-latin-500-normal.woff2',
-      weight: '500',
-    },
-  ],
-});
-
-const jost = localFont({
+// Montserrat, a mesma fonte do Yovel: fácil de ler em números e tabelas
+const montserrat = localFont({
   variable: '--font-body',
   src: [
-    { path: '../fonts/jost-latin-400-normal.woff2', weight: '400' },
-    { path: '../fonts/jost-latin-500-normal.woff2', weight: '500' },
+    { path: '../fonts/montserrat-latin-400-normal.woff2', weight: '400' },
+    { path: '../fonts/montserrat-latin-500-normal.woff2', weight: '500' },
+    { path: '../fonts/montserrat-latin-600-normal.woff2', weight: '600' },
+    { path: '../fonts/montserrat-latin-700-normal.woff2', weight: '700' },
   ],
 });
 
@@ -33,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="pt-BR" className={`${cormorant.variable} ${jost.variable}`}>
+    <html lang="pt-BR" className={montserrat.variable}>
       <body>{children}</body>
     </html>
   );
